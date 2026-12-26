@@ -1,0 +1,747 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>歐亞戰局 2022：烏俄戰爭第一天（iPad Air 2026 旗艦指揮版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #050912;
+      --panel-bg: rgba(10, 17, 30, 0.96);
+      --border-tac: rgba(56, 189, 248, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100dvh;
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Inter', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      touch-action: manipulation;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    button, input[type="range"], select { touch-action: manipulation; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+    .radar-bg {
+      background-color: #040810;
+      background-image:
+        linear-gradient(rgba(30, 58, 138, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 58, 138, 0.14) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.08) 0%, transparent 72%);
+      background-size: 46px 46px, 46px 46px, 100% 100%;
+    }
+    .war-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-tac);
+      backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #080e1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* ==================== iPad Air 2026 & Adaptive Device Layouts ==================== */
+    #main-workspace { flex: 1; display: flex; overflow: hidden; position: relative; min-height: 0; }
+
+    /* Desktop & iPad Air Landscape (3-Column Command Room) */
+    body[data-device-mode="desktop"] #main-workspace,
+    body[data-device-mode="ipad-landscape"] #main-workspace { flex-direction: row; }
+    body[data-device-mode="desktop"] #left-sidebar,
+    body[data-device-mode="ipad-landscape"] #left-sidebar { display: flex; width: 260px; flex-shrink: 0; }
+    body[data-device-mode="desktop"] #left-sidebar.collapsed,
+    body[data-device-mode="ipad-landscape"] #left-sidebar.collapsed { display: none; }
+    body[data-device-mode="desktop"] #right-sidebar,
+    body[data-device-mode="ipad-landscape"] #right-sidebar { display: flex; width: 320px; flex-shrink: 0; }
+    body[data-device-mode="desktop"] #center-map-area,
+    body[data-device-mode="ipad-landscape"] #center-map-area { display: flex; flex: 1; }
+    body[data-device-mode="desktop"] #mobile-nav,
+    body[data-device-mode="ipad-landscape"] #mobile-nav { display: none; }
+
+    /* iPad Air Portrait (Top Map 56% + Bottom 2-Column Tactical Deck 44%) */
+    body[data-device-mode="ipad-portrait"] #main-workspace { flex-direction: column; }
+    body[data-device-mode="ipad-portrait"] #center-map-area { display: flex; flex: none; height: 56%; width: 100%; border-bottom: 1px solid rgba(56, 189, 248, 0.35); }
+    body[data-device-mode="ipad-portrait"] #portrait-deck { display: flex; flex: 1; width: 100%; min-height: 0; flex-direction: row; overflow: hidden; }
+    body[data-device-mode="ipad-portrait"] #right-sidebar { display: flex; width: 52%; height: 100%; border-left: none; border-right: 1px solid rgba(56, 189, 248, 0.25); order: 1; }
+    body[data-device-mode="ipad-portrait"] #left-sidebar { display: flex; width: 48%; height: 100%; border-right: none; order: 2; }
+    body[data-device-mode="ipad-portrait"] #mobile-nav { display: none; }
+
+    /* Mobile Mode (Fullscreen Map + Bottom Nav + Switchable Panels) */
+    body[data-device-mode="mobile"] #main-workspace { flex-direction: column; }
+    body[data-device-mode="mobile"] #mobile-nav { display: grid; }
+    body[data-device-mode="mobile"] #left-sidebar,
+    body[data-device-mode="mobile"] #right-sidebar { width: 100%; height: 100%; border: none; }
+
+    /* SVG Map Styles */
+    .city-node { cursor: pointer; }
+    .city-node:hover .city-ring {
+      stroke-width: 4;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+    }
+    .route-land { stroke: rgba(148, 163, 184, 0.28); stroke-width: 2.2; stroke-dasharray: 6 5; }
+    .route-sea { stroke: rgba(34, 211, 238, 0.42); stroke-width: 2.5; stroke-dasharray: 8 6; }
+    .route-active { stroke: #38bdf8 !important; stroke-width: 3.6 !important; stroke-dasharray: none !important; filter: drop-shadow(0 0 5px #38bdf8); }
+    .route-attack { stroke: #ef4444 !important; stroke-width: 4 !important; stroke-dasharray: 9 5 !important; animation: march 0.55s linear infinite; }
+    .route-amphib { stroke: #22d3ee !important; stroke-width: 4 !important; stroke-dasharray: 9 5 !important; animation: march 0.55s linear infinite; }
+    .route-deploy { stroke: #10b981 !important; stroke-width: 4.2 !important; stroke-dasharray: 10 6 !important; animation: march 0.55s linear infinite; filter: drop-shadow(0 0 6px #10b981); }
+    .intel-arrow { stroke: #f43f5e; stroke-width: 4.5; stroke-dasharray: 10 6; animation: march 0.65s linear infinite; filter: drop-shadow(0 0 6px #f43f5e); }
+    @keyframes march { to { stroke-dashoffset: -16; } }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.95; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .pulse-circle { transform-box: fill-box; transform-origin: center; animation: pulseRing 1.5s ease-out infinite; }
+    @keyframes blastWave {
+      0% { r: 8; opacity: 1; stroke-width: 7; }
+      100% { r: 48; opacity: 0; stroke-width: 1; }
+    }
+    .blast-effect { animation: blastWave 0.95s ease-out forwards; }
+    @keyframes nukeWave {
+      0% { r: 10; opacity: 1; fill: rgba(251, 191, 36, 0.9); stroke-width: 12; }
+      50% { r: 85; opacity: 0.85; fill: rgba(239, 68, 68, 0.55); stroke-width: 6; }
+      100% { r: 150; opacity: 0; fill: rgba(239, 68, 68, 0); stroke-width: 1; }
+    }
+    .nuke-effect { animation: nukeWave 1.8s ease-out forwards; }
+    @keyframes strikeDash {
+      0% { stroke-dashoffset: 240; opacity: 1; }
+      75% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+    .strike-line { stroke-dasharray: 240; animation: strikeDash 0.85s ease-out forwards; }
+
+    /* News Ticker */
+    .ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .ticker-content { display: inline-block; animation: ticker 38s linear infinite; }
+    .ticker-content:hover { animation-play-state: paused; }
+    @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+    /* Floating Stat Delta Animation */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(12px) scale(0.92); }
+      18% { opacity: 1; transform: translateY(0) scale(1); }
+      80% { opacity: 1; transform: translateY(-28px) scale(1); }
+      100% { opacity: 0; transform: translateY(-44px) scale(0.95); }
+    }
+    .float-delta { animation: floatUpFade 2.2s ease-out forwards; }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen flex flex-col overflow-hidden" data-device-mode="desktop">
+
+  <!-- ==================== 1. START SCREEN (11 NATIONS) ==================== -->
+<!-- ... existing code ... -->
+  <!-- ==================== 2. TOP HUD BAR ==================== -->
+  <header class="shrink-0 bg-slate-950/95 border-b border-sky-900/50 px-2 sm:px-3 py-1.5 flex flex-col gap-1.5 z-30">
+    <!-- Row 1: Nation, Date, DEFCON, Device Mode Badge, Audio & Action Buttons -->
+    <div class="flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button onclick="toggleLeftSidebar()" id="btn-toggle-left" class="hidden md:inline-flex items-center justify-center px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-sky-300 shrink-0" title="折疊/展開左側戰情欄">☰</button>
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 shrink-0">
+          <span id="hud-flag" class="text-base">🇺🇦</span>
+          <span id="hud-nation-name" class="font-black text-xs sm:text-sm text-white">烏克蘭</span>
+        </div>
+        <div class="hidden sm:flex flex-col leading-tight shrink-0">
+          <span id="hud-date" class="text-xs font-bold text-sky-400">2022/02/24</span>
+          <span id="hud-turn" class="text-[10px] text-slate-400">第 1 / 28 回合</span>
+        </div>
+        <button onclick="openNukeModal()" id="hud-defcon" class="px-2 py-1 rounded-lg bg-amber-950/60 border border-amber-500/50 text-[11px] font-black text-amber-300 hover:bg-amber-900/70 transition shrink-0" title="核武與戰略威懾中心">
+          DEFCON 4 · ☢️ 0
+        </button>
+        <button onclick="cycleDeviceMode()" id="hud-device-badge" class="px-2 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 border border-sky-500/50 text-[10px] font-bold text-sky-200 transition shrink-0 truncate max-w-[140px]" title="點擊可手動切換 iPad Air 2026 橫/直向、行動電話或電腦版面">
+          💻 電腦指揮室
+        </button>
+        <button onclick="toggleAudio()" id="btn-audio" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-sky-300 shrink-0" title="切換戰術合成音效">
+          🔊
+        </button>
+      </div>
+<!-- ... existing code ... -->
+  <!-- ==================== 3. MAIN WORKSPACE ==================== -->
+  <div id="main-workspace">
+
+    <!-- LEFT SIDEBAR: OFF-MAP USA & EU + GLOBAL PUBLIC EVENTS & ALLIANCES -->
+    <aside id="left-sidebar" class="hidden lg:flex w-full lg:w-80 shrink-0 bg-slate-950/95 border-r border-sky-900/40 flex-col z-20 overflow-hidden">
+<!-- ... existing code ... -->
+            <marker id="arrow-intel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+            </marker>
+            <marker id="arrow-deploy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+          </defs>
+          <g id="map-viewport">
+<!-- ... existing code ... -->
+            <g id="layer-routes"></g>
+            <g id="layer-deploy-arrows"></g>
+            <g id="layer-intel-arrows"></g>
+            <g id="layer-effects"></g>
+            <g id="layer-cities"></g>
+          </g>
+        </svg>
+
+        <!-- Deployment Mode Floating Banner on Map -->
+        <div id="deploy-map-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-emerald-950/95 border-2 border-emerald-400 text-emerald-200 text-xs font-black shadow-2xl flex items-center gap-3">
+          <span>🚚 軍隊調動模式：點擊地圖上發光的我方據點，或在右側面板選擇目標</span>
+          <button onclick="cancelDeployMode()" class="px-2.5 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-[11px]">取消</button>
+        </div>
+      </div>
+
+      <!-- Bottom Breaking News Ticker -->
+<!-- ... existing code ... -->
+        <!-- Own Stronghold Build & Recruit -->
+        <div id="cp-own-actions" class="space-y-2 pt-2 border-t border-slate-800">
+          <!-- Primary Core Command Buttons (Deploy + Recruit) -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="enterDeployMode()" class="touch-target px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>🚚</span><span>調動軍隊</span>
+            </button>
+            <button onclick="document.getElementById('cp-ops-section').scrollIntoView({behavior:'smooth'})" class="touch-target px-3 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xs shadow-lg shadow-rose-950/50 flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>⚔️</span><span>發動進攻/空襲</span>
+            </button>
+          </div>
+
+          <!-- Inline Precision Troop Deployment Panel (Shown when Deploy Mode Active) -->
+          <div id="cp-deploy-panel" class="hidden p-3 rounded-xl bg-emerald-950/40 border-2 border-emerald-500/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-black text-emerald-300 flex items-center gap-1.5">🚚 精準軍隊調動配置</h4>
+              <button onclick="cancelDeployMode()" class="text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800">取消</button>
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 font-bold block mb-1">目標我方據點（可點地圖或下方選取）</label>
+              <select id="deploy-target-select" onchange="onDeployTargetChange()" class="w-full touch-target px-2.5 py-2 rounded-lg bg-slate-900 border border-emerald-600/60 text-xs font-bold text-white"></select>
+              <div id="deploy-route-info" class="text-[10px] text-cyan-300 mt-1 font-semibold"></div>
+            </div>
+
+            <!-- Quick Ratio Buttons -->
+            <div class="grid grid-cols-4 gap-1 text-[10px] font-bold">
+              <button onclick="setDeployQuickRatio(0.25)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">25%</button>
+              <button onclick="setDeployQuickRatio(0.5)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">50%</button>
+              <button onclick="setDeployQuickRatio(0.75)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">75%</button>
+              <button onclick="setDeployQuickRatio(1)" class="py-1.5 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 text-emerald-200">留守 1</button>
+            </div>
+
+            <!-- Per-Branch Sliders -->
+            <div id="deploy-sliders" class="space-y-2 text-xs"></div>
+
+            <!-- Before / After Preview -->
+            <div id="deploy-preview-box" class="p-2 rounded-lg bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 flex justify-between items-center"></div>
+
+            <button onclick="confirmTroopDeployment()" class="w-full touch-target py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-xs shadow-lg transition active:scale-95">
+              確認調動並出發 ▸
+            </button>
+          </div>
+
+          <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-wider pt-1">四軍動員與建設</h3>
+          <div class="grid grid-cols-2 gap-1.5">
+<!-- ... existing code ... -->
+  <!-- MOBILE BOTTOM TACTICAL NAV BAR -->
+  <nav id="mobile-nav" class="lg:hidden shrink-0 bg-slate-950 border-t border-sky-900/50 grid grid-cols-5 text-[11px] font-bold z-30">
+    <button onclick="setMobileTab('map')" id="mtab-map" class="py-2.5 flex flex-col items-center text-sky-400 bg-sky-950/30"><span>🗺️</span><span>地圖</span></button>
+<!-- ... existing code ... -->
+    let state = {
+      player: 'ukraine', turn: 1, maxTurns: 28, date: new Date(2022, 1, 24),
+      defcon: 4, nations: {}, cities: [], relations: {},
+      scoutedUntil: {}, permanentIntel: {}, aiIntents: {},
+      publicFeed: [], triggeredEvents: {}, selectedCityId: null, gameOver: false
+    };
+    let mapTransform = { x: 0, y: 0, scale: 1 };
+    let isDragging = false, dragStart = { x: 0, y: 0 };
+    let deployState = { active: false, fromId: null, toId: null, reachable: {}, army: 0, navy: 0, air: 0, drone: 0 };
+    let manualDeviceMode = null;
+
+    /* =========================================================================
+       4B. iPad Air 2026 DEVICE DETECTION & ADAPTIVE LAYOUT ENGINE
+       ========================================================================= */
+    const DEVICE_LABELS = {
+      'ipad-landscape': '📱 iPad Air 2026 橫向最佳化',
+      'ipad-portrait': '📱 iPad Air 2026 直向最佳化',
+      'mobile': '📲 行動電話模式',
+      'desktop': '💻 電腦指揮室'
+    };
+
+    function detectDeviceMode() {
+      if (manualDeviceMode) return manualDeviceMode;
+      const ua = navigator.userAgent || '';
+      const isIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (isIPad || (navigator.maxTouchPoints > 1 && w >= 768 && w <= 1400)) {
+        return w >= h ? 'ipad-landscape' : 'ipad-portrait';
+      }
+      if (w < 768) return 'mobile';
+      return 'desktop';
+    }
+
+    function applyDeviceLayout() {
+      const mode = detectDeviceMode();
+      document.body.setAttribute('data-device-mode', mode);
+      const badge = document.getElementById('hud-device-badge');
+      if (badge) badge.textContent = DEVICE_LABELS[mode] || '💻 電腦指揮室';
+
+      const workspace = document.getElementById('main-workspace');
+      const left = document.getElementById('left-sidebar');
+      const right = document.getElementById('right-sidebar');
+      const center = document.getElementById('center-map-area');
+      let deck = document.getElementById('portrait-deck');
+
+      if (mode === 'ipad-portrait') {
+        if (!deck) {
+          deck = document.createElement('div');
+          deck.id = 'portrait-deck';
+          workspace.appendChild(deck);
+        }
+        deck.appendChild(right);
+        deck.appendChild(left);
+        center.classList.remove('hidden');
+        left.classList.remove('hidden', 'collapsed');
+        right.classList.remove('hidden');
+      } else {
+        if (deck) {
+          workspace.insertBefore(left, center);
+          workspace.appendChild(right);
+          deck.remove();
+        }
+        if (mode === 'mobile') {
+          setMobileTab('map');
+        } else {
+          center.classList.remove('hidden');
+          right.classList.remove('hidden');
+          left.classList.remove('hidden');
+        }
+      }
+    }
+
+    function cycleDeviceMode() {
+      playSFX('click');
+      const order = ['ipad-landscape', 'ipad-portrait', 'mobile', 'desktop'];
+      const cur = document.body.getAttribute('data-device-mode') || 'desktop';
+      manualDeviceMode = order[(order.indexOf(cur) + 1) % order.length];
+      applyDeviceLayout();
+      showToast(`已切換檢視模式：${DEVICE_LABELS[manualDeviceMode]}`);
+    }
+
+    function toggleLeftSidebar() {
+      const left = document.getElementById('left-sidebar');
+      left.classList.toggle('collapsed');
+    }
+<!-- ... existing code ... -->
+    function renderMap() {
+      const routesLayer = document.getElementById('layer-routes');
+      const deployLayer = document.getElementById('layer-deploy-arrows');
+      const intelLayer = document.getElementById('layer-intel-arrows');
+      const citiesLayer = document.getElementById('layer-cities');
+      routesLayer.innerHTML = ''; deployLayer.innerHTML = ''; intelLayer.innerHTML = ''; citiesLayer.innerHTML = '';
+
+      const sel = state.cities.find(c => c.id === state.selectedCityId);
+
+      const drawRoutes = (list, isSea) => {
+        list.forEach(([aId, bId]) => {
+          const a = state.cities.find(c => c.id === aId), b = state.cities.find(c => c.id === bId);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+          line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+          let cls = isSea ? 'route-sea' : 'route-land';
+          if (sel && sel.owner === state.player && (sel.id === aId || sel.id === bId)) {
+            const other = sel.id === aId ? b : a;
+            cls += (other.owner !== state.player && getRelation(state.player, other.owner) === 'war')
+              ? (isSea ? ' route-amphib' : ' route-attack') : ' route-active';
+          }
+          line.setAttribute('class', cls);
+          routesLayer.appendChild(line);
+        });
+      };
+      drawRoutes(LAND_ROUTES, false);
+      drawRoutes(SEA_ROUTES, true);
+
+      // Draw Deployment Reachable Arrows when Deploy Mode is Active
+      if (deployState.active && deployState.fromId) {
+        const from = state.cities.find(c => c.id === deployState.fromId);
+        if (from) {
+          Object.keys(deployState.reachable).forEach(tid => {
+            const to = state.cities.find(c => c.id === tid);
+            if (!to) return;
+            const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            arrow.setAttribute('x1', from.x); arrow.setAttribute('y1', from.y);
+            arrow.setAttribute('x2', to.x); arrow.setAttribute('y2', to.y);
+            arrow.setAttribute('class', 'route-deploy');
+            arrow.setAttribute('marker-end', 'url(#arrow-deploy)');
+            if (deployState.toId && deployState.toId !== tid) arrow.setAttribute('opacity', '0.35');
+            deployLayer.appendChild(arrow);
+          });
+        }
+      }
+
+      Object.entries(state.aiIntents).forEach(([nid, intent]) => {
+        if (nid === state.player || !isNationVisible(nid) || !intent || intent.type !== 'attack') return;
+        const from = state.cities.find(c => c.id === intent.fromId);
+        const to = state.cities.find(c => c.id === intent.toId);
+        if (!from || !to) return;
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        arrow.setAttribute('x1', from.x); arrow.setAttribute('y1', from.y);
+        arrow.setAttribute('x2', to.x); arrow.setAttribute('y2', to.y);
+        arrow.setAttribute('class', 'intel-arrow');
+        arrow.setAttribute('marker-end', 'url(#arrow-intel)');
+        intelLayer.appendChild(arrow);
+      });
+
+      state.cities.forEach(c => {
+        const nation = state.nations[c.owner];
+        const visible = isNationVisible(c.owner);
+        const isSel = c.id === state.selectedCityId;
+        const isDeployTarget = deployState.active && !!deployState.reachable[c.id];
+        const isDeployChosen = deployState.active && deployState.toId === c.id;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'city-node');
+        g.setAttribute('transform', `translate(${c.x}, ${c.y})`);
+        g.onclick = (e) => {
+          e.stopPropagation();
+          if (deployState.active && deployState.reachable[c.id]) {
+            selectDeployTarget(c.id);
+          } else {
+            if (deployState.active) cancelDeployMode();
+            selectCity(c.id);
+          }
+        };
+
+        if (isSel || isDeployTarget) {
+          const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulse.setAttribute('r', isDeployChosen ? '24' : '20');
+          pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', isDeployTarget ? '#10b981' : '#38bdf8');
+          pulse.setAttribute('stroke-width', isDeployChosen ? '4' : '3');
+          pulse.setAttribute('class', 'pulse-circle');
+          g.appendChild(pulse);
+        }
+
+        if (c.rad > 0) {
+          const radGlow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          radGlow.setAttribute('r', '26'); radGlow.setAttribute('fill', 'rgba(245, 158, 11, 0.28)');
+          radGlow.setAttribute('stroke', '#f59e0b'); radGlow.setAttribute('stroke-dasharray', '4 3');
+          g.appendChild(radGlow);
+        }
+
+        if (c.isPort) {
+          const portRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          portRing.setAttribute('r', c.capital ? '17' : '14.5'); portRing.setAttribute('fill', 'none');
+          portRing.setAttribute('stroke', '#38bdf8'); portRing.setAttribute('stroke-width', '2');
+          portRing.setAttribute('stroke-dasharray', '4 2');
+          g.appendChild(portRing);
+        }
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', c.capital ? '13' : '10.5');
+        circle.setAttribute('fill', nation.color);
+        circle.setAttribute('stroke', isDeployChosen ? '#10b981' : (isSel ? '#ffffff' : '#0f172a'));
+        circle.setAttribute('stroke-width', isSel || isDeployChosen ? '3.5' : '2');
+        circle.setAttribute('class', 'city-ring');
+        g.appendChild(circle);
+
+        if (c.capital || c.isPort || c.rad > 0) {
+          const sym = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          sym.setAttribute('y', '0'); sym.setAttribute('text-anchor', 'middle'); sym.setAttribute('dominant-baseline', 'central');
+          sym.setAttribute('font-size', '11'); sym.setAttribute('fill', '#0f172a'); sym.setAttribute('font-weight', '900'); sym.setAttribute('stroke', 'none');
+          sym.textContent = c.rad > 0 ? '☢' : (c.capital ? '★' : '⚓');
+          g.appendChild(sym);
+        }
+
+        // === HIGH-CONTRAST TROOP / FOG CAPSULE (WCAG AAA) ===
+        const total = c.army + c.navy + c.air + c.drone;
+        const rel = getRelation(state.player, c.owner);
+        const troopStroke = !visible ? '#a855f7'
+          : c.owner === state.player ? '#fbbf24'
+          : rel === 'ally' ? '#10b981'
+          : rel === 'war' ? '#ef4444' : '#38bdf8';
+
+        const badgeBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        badgeBg.setAttribute('x', '13'); badgeBg.setAttribute('y', '-23');
+        badgeBg.setAttribute('width', '40'); badgeBg.setAttribute('height', '19');
+        badgeBg.setAttribute('rx', '6'); badgeBg.setAttribute('fill', '#0f172a');
+        badgeBg.setAttribute('stroke', troopStroke); badgeBg.setAttribute('stroke-width', '1.8');
+        g.appendChild(badgeBg);
+
+        const badgeTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        badgeTxt.setAttribute('x', '33'); badgeTxt.setAttribute('y', '-13.5');
+        badgeTxt.setAttribute('text-anchor', 'middle'); badgeTxt.setAttribute('dominant-baseline', 'central');
+        badgeTxt.setAttribute('font-size', '11.5'); badgeTxt.setAttribute('font-weight', '800');
+        badgeTxt.setAttribute('stroke', 'none');
+        badgeTxt.setAttribute('fill', visible ? (c.owner === state.player ? '#fde047' : '#ffffff') : '#e9d5ff');
+        badgeTxt.textContent = visible ? total : '?';
+        g.appendChild(badgeTxt);
+
+        // === HIGH-CONTRAST CITY NAME CAPSULE (NO PAINT-ORDER HALO) ===
+        let displayLabel = c.name;
+        let capStroke = '#64748b';
+        if (c.isExclave) { displayLabel = '加里寧格勒(俄飛地)'; capStroke = '#f97316'; }
+        else if (c.capital) { displayLabel = `★ ${c.name}`; capStroke = '#fbbf24'; }
+        else if (c.isPort) { displayLabel = `⚓ ${c.name}`; capStroke = '#38bdf8'; }
+
+        const pillW = Math.max(54, displayLabel.length * 12.5 + 16);
+        const pillBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        pillBg.setAttribute('x', -pillW / 2); pillBg.setAttribute('y', '17');
+        pillBg.setAttribute('width', pillW); pillBg.setAttribute('height', '21');
+        pillBg.setAttribute('rx', '6'); pillBg.setAttribute('fill', 'rgba(8, 13, 24, 0.94)');
+        pillBg.setAttribute('stroke', capStroke); pillBg.setAttribute('stroke-width', '1.4');
+        g.appendChild(pillBg);
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', '0'); label.setAttribute('y', '27.5');
+        label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'central');
+        label.setAttribute('font-size', '11.5'); label.setAttribute('font-weight', '700');
+        label.setAttribute('fill', '#ffffff'); label.setAttribute('stroke', 'none');
+        label.setAttribute('font-family', "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif");
+        label.textContent = displayLabel;
+        g.appendChild(label);
+
+        citiesLayer.appendChild(g);
+      });
+    }
+
+    function selectCity(cityId) {
+      playSFX('click');
+      state.selectedCityId = cityId;
+      renderMap();
+      renderCityPanel();
+      if (document.body.getAttribute('data-device-mode') === 'mobile') setMobileTab('city');
+    }
+<!-- ... existing code ... -->
+    /* =========================================================================
+       9B. PRECISION TROOP DEPLOYMENT SYSTEM (LAND RAIL / SEA PORT / AIR REBASE)
+       ========================================================================= */
+    function computeReachableFriendlyCities(fromId) {
+      const from = state.cities.find(c => c.id === fromId);
+      const reachable = {};
+      if (!from || from.owner !== state.player) return reachable;
+
+      // 1. Land / Rail Network BFS through friendly cities
+      const visited = new Set([fromId]);
+      const queue = [fromId];
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        getConnections(cur, LAND_ROUTES).forEach(nb => {
+          if (nb.owner === state.player && !visited.has(nb.id)) {
+            visited.add(nb.id);
+            queue.push(nb.id);
+            reachable[nb.id] = reachable[nb.id] || { land: false, sea: false, air: false };
+            reachable[nb.id].land = true;
+          }
+        });
+      }
+
+      // 2. Sea Routes between friendly ports
+      if (from.isPort) {
+        getConnections(fromId, SEA_ROUTES).forEach(nb => {
+          if (nb.owner === state.player && nb.isPort) {
+            reachable[nb.id] = reachable[nb.id] || { land: false, sea: false, air: false };
+            reachable[nb.id].sea = true;
+          }
+        });
+      }
+
+      // 3. Air Strategic Rebase within range <= 460px
+      state.cities.forEach(t => {
+        if (t.owner === state.player && t.id !== fromId && Math.hypot(t.x - from.x, t.y - from.y) <= 460) {
+          reachable[t.id] = reachable[t.id] || { land: false, sea: false, air: false };
+          reachable[t.id].air = true;
+        }
+      });
+
+      return reachable;
+    }
+
+    function enterDeployMode() {
+      const city = state.cities.find(c => c.id === state.selectedCityId);
+      if (!city || city.owner !== state.player) return;
+      const reachable = computeReachableFriendlyCities(city.id);
+      const keys = Object.keys(reachable);
+      if (keys.length === 0) return showToast('目前沒有可調動抵達的其他我方據點！');
+
+      playSFX('click');
+      deployState = { active: true, fromId: city.id, toId: keys[0], reachable, army: 0, navy: 0, air: 0, drone: 0 };
+      document.getElementById('deploy-map-banner').classList.remove('hidden');
+      document.getElementById('cp-deploy-panel').classList.remove('hidden');
+
+      const sel = document.getElementById('deploy-target-select');
+      sel.innerHTML = '';
+      keys.forEach(tid => {
+        const t = state.cities.find(x => x.id === tid);
+        const r = reachable[tid];
+        const tags = [r.land ? '陸路' : '', r.sea ? '海運⚓' : '', r.air ? '空運✈️' : ''].filter(Boolean).join('/');
+        const opt = document.createElement('option');
+        opt.value = tid;
+        opt.textContent = `${t.name} (${tags})`;
+        sel.appendChild(opt);
+      });
+
+      selectDeployTarget(keys[0]);
+    }
+
+    function cancelDeployMode() {
+      deployState.active = false;
+      document.getElementById('deploy-map-banner').classList.add('hidden');
+      document.getElementById('cp-deploy-panel').classList.add('hidden');
+      renderMap();
+    }
+
+    function onDeployTargetChange() {
+      const tid = document.getElementById('deploy-target-select').value;
+      selectDeployTarget(tid);
+    }
+
+    function selectDeployTarget(tid) {
+      deployState.toId = tid;
+      document.getElementById('deploy-target-select').value = tid;
+      const r = deployState.reachable[tid];
+      const modes = [];
+      if (r.land) modes.push('陸路/鐵路網(陸軍、無人機)');
+      if (r.sea) modes.push('海上航線(海軍、跨海運兵)');
+      if (r.air) modes.push('空軍戰略轉場(空軍、無人機)');
+      document.getElementById('deploy-route-info').textContent = `支援通道：${modes.join(' · ')}`;
+      setDeployQuickRatio(0.5);
+      renderMap();
+    }
+
+    function setDeployQuickRatio(ratio) {
+      const from = state.cities.find(c => c.id === deployState.fromId);
+      const r = deployState.reachable[deployState.toId];
+      if (!from || !r) return;
+      const calc = (val, allowed) => !allowed || val <= 0 ? 0 : (ratio === 1 ? Math.max(0, val - 1) : Math.floor(val * ratio));
+      deployState.army = calc(from.army, r.land || r.sea);
+      deployState.navy = calc(from.navy, r.sea);
+      deployState.air = calc(from.air, r.air);
+      deployState.drone = calc(from.drone, r.land || r.air);
+      renderDeploySliders();
+    }
+
+    function renderDeploySliders() {
+      const from = state.cities.find(c => c.id === deployState.fromId);
+      const to = state.cities.find(c => c.id === deployState.toId);
+      const r = deployState.reachable[deployState.toId];
+      if (!from || !to || !r) return;
+
+      const box = document.getElementById('deploy-sliders');
+      box.innerHTML = '';
+      const branches = [
+        { key: 'army', label: '🪖 陸軍', allowed: r.land || r.sea, color: 'text-emerald-400' },
+        { key: 'navy', label: '⚓ 海軍', allowed: r.sea, color: 'text-cyan-400' },
+        { key: 'air', label: '✈️ 空軍', allowed: r.air, color: 'text-indigo-400' },
+        { key: 'drone', label: '🛸 無人機', allowed: r.land || r.air, color: 'text-fuchsia-400' }
+      ];
+
+      branches.forEach(b => {
+        if (!b.allowed || from[b.key] <= 0) return;
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-[11px] font-bold mb-0.5">
+            <span class="${b.color}">${b.label}</span>
+            <span class="text-white">調動 <b class="text-emerald-300">${deployState[b.key]}</b> / 剩餘 ${from[b.key] - deployState[b.key]}</span>
+          </div>
+          <input type="range" min="0" max="${from[b.key]}" value="${deployState[b.key]}"
+            oninput="deployState['${b.key}']=parseInt(this.value,10); renderDeploySliders();"
+            class="w-full accent-emerald-400 cursor-pointer" />
+        `;
+        box.appendChild(row);
+      });
+
+      const totalMove = deployState.army + deployState.navy + deployState.air + deployState.drone;
+      const fromTotal = from.army + from.navy + from.air + from.drone;
+      const toTotal = to.army + to.navy + to.air + to.drone;
+      document.getElementById('deploy-preview-box').innerHTML = `
+        <span>${from.name}：${fromTotal} ➔ <b class="text-amber-300">${fromTotal - totalMove}</b></span>
+        <span>${to.name}：${toTotal} ➔ <b class="text-emerald-400">${toTotal + totalMove}</b></span>
+      `;
+    }
+
+    function confirmTroopDeployment() {
+      const from = state.cities.find(c => c.id === deployState.fromId);
+      const to = state.cities.find(c => c.id === deployState.toId);
+      const total = deployState.army + deployState.navy + deployState.air + deployState.drone;
+      if (!from || !to || total <= 0) return showToast('請至少選擇 1 單位兵力進行調動！');
+
+      playSFX('click');
+      from.army -= deployState.army; to.army += deployState.army;
+      from.navy -= deployState.navy; to.navy += deployState.navy;
+      from.air -= deployState.air; to.air += deployState.air;
+      from.drone -= deployState.drone; to.drone += deployState.drone;
+
+      spawnDeployAnimation(from, to, total);
+      spawnFloatingDeltas([
+        { label: `${from.name}`, val: -total },
+        { label: `${to.name}`, val: total }
+      ]);
+      showToast(`已調動 ${total} 兵力自【${from.name}】前往【${to.name}】！`);
+      cancelDeployMode();
+      renderAll();
+    }
+
+    function spawnDeployAnimation(from, to, total) {
+      const layer = document.getElementById('layer-effects');
+      spawnLine(from.x, from.y, to.x, to.y, '#10b981');
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', '7'); dot.setAttribute('fill', '#34d399');
+      dot.setAttribute('stroke', '#ffffff'); dot.setAttribute('stroke-width', '2');
+      layer.appendChild(dot);
+
+      const start = performance.now(), dur = 750;
+      function anim(now) {
+        const p = Math.min(1, (now - start) / dur);
+        dot.setAttribute('cx', from.x + (to.x - from.x) * p);
+        dot.setAttribute('cy', from.y + (to.y - from.y) * p);
+        if (p < 1) requestAnimationFrame(anim);
+        else { dot.remove(); spawnBlast(to.x, to.y, '#10b981'); }
+      }
+      requestAnimationFrame(anim);
+    }
+<!-- ... existing code ... -->
+    function setupMapInteractions() {
+      const el = document.getElementById('map-container');
+      el.addEventListener('wheel', e => { e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+      el.addEventListener('mousedown', e => {
+        if (e.target.closest('.city-node')) return;
+        isDragging = true; dragStart = { x: e.clientX - mapTransform.x, y: e.clientY - mapTransform.y };
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        mapTransform.x = e.clientX - dragStart.x; mapTransform.y = e.clientY - dragStart.y; applyMapTransform();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      // Touch Single-Finger Pan & Two-Finger Pinch-to-Zoom for iPad Air 2026 & Mobile
+      let lastPinchDist = null;
+      el.addEventListener('touchstart', e => {
+        if (e.touches.length === 1 && !e.target.closest('.city-node')) {
+          isDragging = true;
+          dragStart = { x: e.touches[0].clientX - mapTransform.x, y: e.touches[0].clientY - mapTransform.y };
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          lastPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && isDragging) {
+          mapTransform.x = e.touches[0].clientX - dragStart.x;
+          mapTransform.y = e.touches[0].clientY - dragStart.y;
+          applyMapTransform();
+        } else if (e.touches.length === 2 && lastPinchDist) {
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          zoomMap(dist / lastPinchDist);
+          lastPinchDist = dist;
+        }
+      }, { passive: false });
+      el.addEventListener('touchend', () => { isDragging = false; lastPinchDist = null; });
+    }
+<!-- ... existing code ... -->
+    window.onload = () => {
+      initStartScreen();
+      setupMapInteractions();
+      applyDeviceLayout();
+      window.addEventListener('resize', applyDeviceLayout);
+      window.addEventListener('orientationchange', () => setTimeout(applyDeviceLayout, 120));
+    };
+  </script>
+</body>
+</html>
