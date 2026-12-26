@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>歐亞戰局 2022：烏俄戰爭第一天（國旗據點 × 歐亞戰略版圖旗艦版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040a14;
+      --panel-bg: rgba(8, 15, 29, 0.94);
+      --border-glow: rgba(56, 189, 248, 0.25);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background-color: var(--bg-deep); color: #e2e8f0;
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 99px; }
+
+    /* Adaptive Layout Modes (iPad Air 2026 / Mobile / Desktop) */
+    #app-shell {
+      display: flex; flex-direction: column; width: 100%; height: 100dvh;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    }
+    #main-workspace { flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden; }
+
+    /* Desktop & iPad Landscape (3-column War Room) */
+    body.mode-desktop #left-sidebar, body.mode-ipad-land #left-sidebar { display: flex; width: 270px; flex-shrink: 0; }
+    body.mode-desktop #right-sidebar, body.mode-ipad-land #right-sidebar { display: flex; width: 295px; flex-shrink: 0; }
+    body.mode-ipad-land #left-sidebar { width: 245px; }
+    body.mode-ipad-land #right-sidebar { width: 275px; }
+    body.mode-desktop #mobile-bottom-tabs, body.mode-ipad-land #mobile-bottom-tabs { display: none; }
+
+    /* iPad Portrait (Top Map 56% + Bottom Dual Command Deck 44%) */
+    body.mode-ipad-port #main-workspace { flex-direction: column; }
+    body.mode-ipad-port #map-stage { flex: 0 0 56%; width: 100%; }
+    body.mode-ipad-port #ipad-port-deck { display: flex; flex: 1; min-height: 0; border-top: 1px solid rgba(56,189,248,0.3); }
+    body.mode-ipad-port #left-sidebar { display: flex; width: 46%; border-right: 1px solid rgba(56,189,248,0.25); }
+    body.mode-ipad-port #right-sidebar { display: flex; width: 54%; }
+    body.mode-ipad-port #mobile-bottom-tabs { display: none; }
+
+    /* Mobile Portrait (Full Map + Drawer Tabs) */
+    body.mode-mobile #left-sidebar, body.mode-mobile #right-sidebar {
+      display: none; position: absolute; inset: 0 0 52px 0; width: 100%; z-index: 35;
+      background: rgba(5, 11, 22, 0.97); backdrop-filter: blur(10px);
+    }
+    body.mode-mobile #left-sidebar.mobile-open, body.mode-mobile #right-sidebar.mobile-open { display: flex; }
+    body.mode-mobile #mobile-bottom-tabs { display: flex; height: 52px; flex-shrink: 0; }
+
+    .touch-btn { min-height: 40px; transition: transform 0.12s ease, background-color 0.15s ease; }
+    .touch-btn:active { transform: scale(0.96); }
+
+    /* Modals: STRICTLY hidden & non-blocking unless .active */
+    .modal-overlay {
+      display: none; pointer-events: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 15, 0.82); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-overlay.active { display: flex; pointer-events: auto; }
+
+    /* Start Screen: Highest priority, 100% clickable */
+    #start-screen {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at 50% 20%, #0d1e38 0%, #040a14 75%);
+      display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    #start-screen.hidden-screen { display: none !important; pointer-events: none !important; }
+
+    /* Map Geo Layer Visibility Modes */
+    #map-geo-layer { transition: opacity 0.3s ease; }
+    #map-geo-layer.geo-subtle { opacity: 1; }
+    #map-geo-layer.geo-subtle .nation-poly { fill-opacity: 0.11; stroke-opacity: 0.30; }
+    #map-geo-layer.geo-subtle .nation-watermark { opacity: 0.14; }
+    #map-geo-layer.geo-subtle .sea-label { opacity: 0.38; }
+
+    #map-geo-layer.geo-clear .nation-poly { fill-opacity: 0.24; stroke-opacity: 0.68; stroke-width: 1.5; }
+    #map-geo-layer.geo-clear .nation-watermark { opacity: 0.28; }
+    #map-geo-layer.geo-clear .sea-label { opacity: 0.62; }
+
+    #map-geo-layer.geo-minimal .nation-poly { fill-opacity: 0.04; stroke-opacity: 0.12; }
+    #map-geo-layer.geo-minimal .nation-watermark { opacity: 0.05; }
+    #map-geo-layer.geo-minimal .sea-label { opacity: 0.18; }
+
+    /* Pulse Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.16); opacity: 0.35; }
+      100% { transform: scale(0.95); opacity: 0.9; }
+    }
+    .svg-pulse { transform-box: fill-box; transform-origin: center; animation: pulseRing 2.2s infinite ease-in-out; }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .floating-delta {
+      position: fixed; left: 50%; top: 76px; z-index: 95; pointer-events: none;
+      animation: floatUp 2.1s forwards ease-out;
+    }
+
+    /* Daisenryaku Classic Retro-Modern HUD Box */
+    .daisen-box {
+      background: #02050a;
+      border: 2px solid #94a3b8;
+      box-shadow: inset 0 0 0 1px #1e293b, 0 4px 12px rgba(0,0,0,0.7);
+      font-family: 'Inter', 'Noto Sans TC', monospace;
+    }
+  </style>
+</head>
+<body class="mode-desktop">
+
+  <!-- ==================== 1. START SCREEN (11 NATIONS, VECTOR SVG FLAGS) ==================== -->
+  <div id="start-screen">
+    <div class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/80 border border-sky-500/40 text-sky-300 text-xs font-bold tracking-wider">
+          <span>🛰️ 2022.02.24 04:00 UTC</span>
+          <span>•</span>
+          <span>即時戰略 RTS × 大戰略對決</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow">
+          歐亞戰局 2022：<span class="text-sky-400">烏俄戰爭第一天</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">
+          國旗據點 × 歐亞戰略版圖旗艦版 ｜ 11 國即時指揮、7 大軍種（含砲兵與港口航空母艦）、場外美歐軍經定期援助與同盟國 BFS 補給線作戰。
+        </p>
+      </div>
+
+      <!-- Core Belligerents (Pinned Top) -->
+      <div class="space-y-2">
+        <div class="text-xs font-black text-amber-400 uppercase tracking-widest flex items-center gap-2">
+          <span>⚔️ 核心交戰國（烏俄前線）</span>
+          <span class="flex-1 h-px bg-amber-500/30"></span>
+        </div>
+        <div id="start-core-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Other 9 Eurasian & East Asian Nations -->
+      <div class="space-y-2">
+        <div class="text-xs font-black text-sky-400 uppercase tracking-widest flex items-center gap-2">
+          <span>🌍 歐亞與東亞列強（9 國可選）</span>
+          <span class="flex-1 h-px bg-sky-500/30"></span>
+        </div>
+        <div id="start-other-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Sticky Launch Bar -->
+      <div class="sticky bottom-3 z-20 p-3 rounded-2xl bg-slate-950/95 border border-sky-500/50 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div id="start-selected-preview" class="flex items-center gap-3 text-sm font-bold text-slate-200">
+          <span>請選擇欲指揮的國家</span>
+        </div>
+        <button id="btn-launch-game" onclick="launchSelectedNation()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-sm shadow-lg shadow-sky-500/30 active:scale-95 transition">
+          🚀 立即啟動即時戰局
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN WAR ROOM SHELL ==================== -->
+  <div id="app-shell">
+    <!-- TOP COMMAND HUD -->
+    <header class="bg-slate-950/95 border-b border-sky-900/50 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 z-30 shrink-0">
+      <!-- Left: Nation Identity & Resources -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-900 border border-slate-700">
+          <span id="hud-flag-svg" class="inline-flex items-center justify-center w-6 h-4 rounded-sm overflow-hidden shadow"></span>
+          <span id="hud-nation-name" class="font-black text-xs sm:text-sm text-white">烏克蘭</span>
+          <span id="hud-alliance-badge" class="hidden text-xs px-1 rounded bg-sky-950 text-sky-300 border border-sky-600/50"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-[11px] font-bold">
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-amber-700/40 text-amber-300 flex items-center gap-1" title="國庫資金">
+            <span>💰</span><span id="hud-money">115</span>
+            <div class="w-8 h-1 bg-slate-800 rounded-full overflow-hidden hidden sm:block"><div id="income-bar" class="h-full bg-amber-400" style="width:0%"></div></div>
+          </div>
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-emerald-700/40 text-emerald-300" title="國內穩定度">⚖️<span id="hud-stab">78</span></div>
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-sky-700/40 text-sky-300 hidden sm:inline-flex" title="國際聲望">⭐<span id="hud-pres">75</span></div>
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-cyan-700/40 text-cyan-300 hidden md:inline-flex" title="軍需補給">📦<span id="hud-sup">75</span></div>
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-indigo-700/40 text-indigo-300" title="外交點數">🏛️<span id="hud-diplo">5</span></div>
+          <div class="px-2 py-1 rounded-lg bg-slate-900 border border-fuchsia-700/40 text-fuchsia-300" title="諜報點數">🕵️<span id="hud-intel">4</span></div>
+        </div>
+      </div>
+
+      <!-- Center/Right: RTS Clock, Speed, DEFCON, Quick Actions -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-sky-800/60 text-[11px] font-mono font-bold text-sky-200">
+          <span id="hud-clock">2022/02/24 04:00</span>
+          <button id="btn-pause" onclick="togglePause()" class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px]" title="暫停/繼續 (Space)">⏸</button>
+          <button onclick="setSpeed(1)" id="spd-1" class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]">1x</button>
+          <button onclick="setSpeed(2)" id="spd-2" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">2x</button>
+          <button onclick="setSpeed(4)" id="spd-4" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">4x</button>
+        </div>
+
+        <button onclick="openNukeModal()" id="hud-defcon" class="px-2 py-1 rounded-lg bg-amber-950/60 border border-amber-500/50 text-[10px] sm:text-[11px] font-black text-amber-300 hover:bg-amber-900/70">
+          DEFCON 4 · ☢️0
+        </button>
+        <span id="hud-us-hostility" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-emerald-300 hidden sm:inline-block" title="對美國敵對度（>=55%無法加入美歐）">🇺🇸敵對 5%</span>
+
+        <button onclick="openDiploModal('bilateral')" class="px-2 py-1 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-500/50 text-[11px] font-black text-white">🤝 外交/聯盟</button>
+        <button onclick="openIntelModal()" class="px-2 py-1 rounded-lg bg-fuchsia-900/70 hover:bg-fuchsia-800 border border-fuchsia-500/50 text-[11px] font-black text-white">🕵️ 諜報</button>
+        <button onclick="openTechModal()" class="px-2 py-1 rounded-lg bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-500/50 text-[11px] font-black text-white">🔧 軍工</button>
+        <button id="btn-device-mode" onclick="cycleDeviceMode()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-300" title="切換裝置最佳化版面">💻 電腦</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div id="main-workspace">
+      <!-- LEFT SIDEBAR: External Powers (USA/EU) & Public Global Events -->
+      <aside id="left-sidebar" class="bg-slate-950/95 border-r border-sky-900/40 flex-col z-20 overflow-hidden">
+        <div class="p-2.5 border-b border-slate-800 space-y-2 shrink-0 overflow-y-auto max-h-[56%]">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-sky-400 uppercase tracking-wider">🌐 場外外部勢力（不顯示於地圖）</span>
+            <span id="ext-us-host-badge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300">對美敵對 5%</span>
+          </div>
+
+          <div id="ext-hostility-warn" class="hidden p-1.5 rounded-lg bg-rose-950/85 border border-rose-500/70 text-[10px] text-rose-200 font-bold leading-snug">
+            🚫 對美國敵對度過高（需低於 55%），無法加入美國、歐盟或美歐主導聯盟！
+          </div>
+
+          <!-- USA Panel -->
+          <div class="p-2 rounded-xl bg-slate-900/90 border border-blue-800/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-white">🇺🇸 美國（軍經定期援助）</span>
+              <span id="usa-rel-val" class="text-xs font-black text-sky-300">+75</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="usa-rel-bar" class="h-full bg-blue-500" style="width:85%"></div></div>
+            <div class="text-[10px] text-slate-300 leading-snug">每 48h 提供資金＋基本軍備（陸砲海空機，嚴格不含航母與核武）</div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-sky-300 font-bold"><span>下次美援倒數</span><span id="usa-aid-countdown">48h</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div id="usa-aid-bar" class="h-full bg-sky-400 transition-all" style="width:0%"></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 pt-0.5">
+              <button id="btn-join-usa" onclick="joinExternalPower('usa')" class="py-1 rounded bg-blue-700 hover:bg-blue-600 text-[10px] font-black text-white">加入美援協議</button>
+              <button onclick="interactExternal('usa','deescalate')" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200">特使降溫 (1🏛️)</button>
+            </div>
+          </div>
+
+          <!-- EU Panel -->
+          <div class="p-2 rounded-xl bg-slate-900/90 border border-indigo-800/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-white">🇪🇺 歐盟（僅限定期資金）</span>
+              <span id="eu-rel-val" class="text-xs font-black text-indigo-300">+75</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="eu-rel-bar" class="h-full bg-indigo-500" style="width:85%"></div></div>
+            <div class="text-[10px] text-slate-300 leading-snug">每 48h 僅提供經濟財政撥款（絕不贈送任何軍備）</div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-indigo-300 font-bold"><span>下次歐盟撥款倒數</span><span id="eu-aid-countdown">48h</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div id="eu-aid-bar" class="h-full bg-indigo-400 transition-all" style="width:0%"></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 pt-0.5">
+              <button id="btn-join-eu" onclick="joinExternalPower('eu')" class="py-1 rounded bg-indigo-700 hover:bg-indigo-600 text-[10px] font-black text-white">加入歐盟夥伴</button>
+              <button onclick="interactExternal('eu','lobby')" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200">經貿對話 (1🏛️)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Public Events & Alliance Feed -->
+        <div class="flex-1 flex flex-col min-h-0 p-2.5">
+          <div class="text-[11px] font-black text-amber-400 uppercase tracking-wider mb-1.5 shrink-0">📡 全球公開戰情與聯盟動態</div>
+          <div id="public-events-feed" class="flex-1 overflow-y-auto space-y-1.5 text-[11px] pr-1"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER: INTERACTIVE SVG EURASIAN MAP + SYNCED FX CANVAS -->
+      <main id="map-stage" class="flex-1 relative bg-[#040b18] overflow-hidden touch-none">
+        <!-- Map Floating Toolbar -->
+        <div class="absolute top-2 left-2 right-2 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
+          <div class="flex items-center gap-1 flex-wrap pointer-events-auto">
+            <button onclick="focusCamera('all')" class="px-2 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-sky-500/40 text-[10px] font-bold text-sky-200 shadow">🌏 全景</button>
+            <button onclick="focusCamera('europe')" class="px-2 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-amber-500/40 text-[10px] font-bold text-amber-200 shadow">⚔️ 東歐前線</button>
+            <button onclick="focusCamera('asia')" class="px-2 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-rose-500/40 text-[10px] font-bold text-rose-200 shadow">🐉 東亞戰區</button>
+            <button id="btn-geo-mode" onclick="cycleGeoMode()" class="px-2 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-cyan-500/50 text-[10px] font-bold text-cyan-300 shadow">🗺️ 國界: 隱約</button>
+          </div>
+          <div class="flex items-center gap-1 pointer-events-auto">
+            <button id="btn-auto-theater" onclick="toggleAutoTheater()" class="px-2 py-1 rounded-lg bg-rose-950/90 border border-rose-500/60 text-[10px] font-black text-rose-200 shadow">🎬 自動對決: ON</button>
+            <button onclick="zoomMap(1.2)" class="w-7 h-7 rounded-lg bg-slate-950/90 border border-slate-700 text-white font-black text-xs">+</button>
+            <button onclick="zoomMap(0.82)" class="w-7 h-7 rounded-lg bg-slate-950/90 border border-slate-700 text-white font-black text-xs">−</button>
+          </div>
+        </div>
+
+        <!-- Dispatch Mode Banner -->
+        <div id="dispatch-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-full bg-amber-950/95 border border-amber-400 text-amber-200 text-xs font-black shadow-xl flex items-center gap-2">
+          <span id="dispatch-banner-text">請點選目標據點</span>
+          <button onclick="cancelDispatchMode()" class="px-2 py-0.5 rounded-full bg-slate-900 text-rose-300 text-[10px]">取消</button>
+        </div>
+
+        <!-- SVG Tactical Map Container -->
+        <div id="map-container" class="w-full h-full relative cursor-grab active:cursor-grabbing">
+          <svg id="war-map-svg" class="w-full h-full block" viewBox="0 0 1400 780" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="ocean-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#050d1a" />
+                <stop offset="50%" stop-color="#071426" />
+                <stop offset="100%" stop-color="#091a30" />
+              </linearGradient>
+              <filter id="coast-glow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#38bdf8" flood-opacity="0.22" />
+              </filter>
+              <filter id="badge-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.85" />
+              </filter>
+              <!-- Circular Clip Paths for Flag Badges -->
+              <clipPath id="flag-clip-cap" clipPathUnits="objectBoundingBox"><circle cx="0.5" cy="0.5" r="0.5" /></clipPath>
+              <clipPath id="flag-clip-city" clipPathUnits="objectBoundingBox"><circle cx="0.5" cy="0.5" r="0.5" /></clipPath>
+              <radialGradient id="glass-shine" cx="35%" cy="22%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+              </radialGradient>
+              <marker id="arrow-intel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+              </marker>
+            </defs>
+
+            <g id="map-viewport">
+              <!-- Ocean Base -->
+              <rect x="-400" y="-300" width="2200" height="1400" fill="url(#ocean-grad)" />
+              <!-- Subtle Eurasian Continent & Borders Layer -->
+              <g id="map-geo-layer" class="geo-subtle"></g>
+              <!-- Land & Sea Strategic Routes -->
+              <g id="map-routes-layer"></g>
+              <!-- Espionage AI Intent Arrows & Dispatch Highlights -->
+              <g id="map-overlay-layer"></g>
+              <!-- Stronghold Vector Flag Badges & Labels -->
+              <g id="map-cities-layer"></g>
+            </g>
+          </svg>
+          <!-- Synced Real-Time Military Units & Explosions Canvas -->
+          <canvas id="map-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast-box" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-slate-950/95 border border-sky-400/70 text-sky-100 text-xs font-bold shadow-2xl max-w-[92%] text-center"></div>
+      </main>
+
+      <!-- RIGHT SIDEBAR: Selected Stronghold Command Panel -->
+      <aside id="right-sidebar" class="bg-slate-950/95 border-l border-sky-900/40 flex-col z-20 overflow-hidden">
+        <div id="city-panel-empty" class="flex-1 flex flex-col items-center justify-center p-5 text-center text-slate-400 text-xs space-y-2">
+          <div class="text-3xl">🗺️</div>
+          <div class="font-bold text-slate-200">點選地圖上任一國旗據點</div>
+          <p>檢視該據點 7 大軍種兵力、發動即時混編出兵、調動增援、遠程砲擊／空襲或派駐協防盟國。</p>
+        </div>
+
+        <div id="city-panel-content" class="hidden flex-1 flex-col min-h-0 overflow-y-auto p-3 space-y-3">
+          <!-- Header -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="cp-flag-svg" class="inline-flex w-7 h-5 rounded overflow-hidden shrink-0 shadow"></span>
+                <div class="min-w-0">
+                  <div id="cp-name" class="font-black text-sm text-white truncate">基輔</div>
+                  <div id="cp-owner" class="text-[10px] text-slate-400">烏克蘭 控領</div>
+                </div>
+              </div>
+              <div id="cp-badges" class="flex flex-wrap gap-1 justify-end"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-[10px] text-center pt-1 border-t border-slate-800">
+              <div class="bg-slate-950/70 rounded py-1 text-amber-300 font-bold">經濟 Lv.<span id="cp-econ">3</span></div>
+              <div class="bg-slate-950/70 rounded py-1 text-emerald-300 font-bold">防禦 Lv.<span id="cp-fort">2</span></div>
+              <div class="bg-slate-950/70 rounded py-1 text-sky-300 font-bold">總兵力 <span id="cp-total">0</span></div>
+            </div>
+          </div>
+
+          <!-- Garrison 6 Combat Branches Breakdown -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-black text-sky-400 uppercase tracking-wider">🎖️ 駐軍編制與主力軍備</div>
+            <div id="cp-units-grid" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+          </div>
+
+          <!-- Own Stronghold RTS Actions -->
+          <div id="cp-own-actions" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="startDispatchMode('attack')" class="touch-btn px-1.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-[11px] shadow">⚔️ 混編出兵</button>
+              <button onclick="startDispatchMode('deploy')" class="touch-btn px-1.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-[11px] shadow">🚚 調動增援</button>
+              <button onclick="startDispatchMode('strike')" class="touch-btn px-1.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-fuchsia-600 hover:from-amber-500 hover:to-fuchsia-500 text-white font-black text-[11px] shadow">🎯 砲擊/空襲</button>
+              <button onclick="openAllyOpsFromCity()" class="touch-btn px-1.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-black text-[11px] shadow">🛡️ 派駐盟國</button>
+            </div>
+
+            <!-- Recruit 6 Branches -->
+            <div class="space-y-1.5 pt-1 border-t border-slate-800">
+              <div class="text-[11px] font-black text-emerald-400">🏭 即時徵兵與建造軍備</div>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                <button onclick="recruitUnit('army')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-700/50 text-left">
+                  <div class="font-black text-emerald-300">🪖 陸軍 +8</div><div class="text-slate-400">$22 · 裝甲師</div>
+                </button>
+                <button onclick="recruitUnit('artillery')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-orange-700/50 text-left">
+                  <div class="font-black text-orange-300">💥 砲兵 +3</div><div class="text-slate-400">$26 · 遠程火砲</div>
+                </button>
+                <button id="btn-rec-navy" onclick="recruitUnit('navy')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-700/50 text-left">
+                  <div class="font-black text-cyan-300">⚓ 海軍 +3</div><div class="text-slate-400">$28 · 限港口</div>
+                </button>
+                <button id="btn-rec-carrier" onclick="recruitUnit('carrier')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-600/60 text-left">
+                  <div class="font-black text-sky-300">🛳️ 航母 +1</div><div class="text-slate-400">$75 · 限港口</div>
+                </button>
+                <button onclick="recruitUnit('air')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-indigo-700/50 text-left">
+                  <div class="font-black text-indigo-300">✈️ 空軍 +4</div><div class="text-slate-400">$30 · 戰機中隊</div>
+                </button>
+                <button onclick="recruitUnit('drone')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-fuchsia-700/50 text-left">
+                  <div class="font-black text-fuchsia-300">🛸 無人機 +6</div><div class="text-slate-400">$18 · 蜂群察打</div>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                <button onclick="upgradeCity('econ')" class="p-1.5 rounded-lg bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/50 font-bold text-amber-200">📈 開發經濟 ($35)</button>
+                <button onclick="upgradeCity('fort')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 font-bold text-slate-200">🏰 加固防禦 ($30)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Foreign Stronghold Actions -->
+          <div id="cp-foreign-actions" class="hidden space-y-2">
+            <div id="cp-foreign-status" class="p-2 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300"></div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="openDiploModal('bilateral')" class="touch-btn py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-black text-[11px]">🤝 外交交涉</button>
+              <button onclick="quickScoutOwner()" class="touch-btn py-2 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-600 text-white font-black text-[11px]">🕵️ 偵查動向 (1)</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MOBILE BOTTOM DRAWER TABS -->
+    <nav id="mobile-bottom-tabs" class="bg-slate-950 border-t border-sky-900/50 items-center justify-around px-2 z-40">
+      <button onclick="setMobileTab('map')" id="mtab-map" class="flex-1 py-2 text-center text-xs font-black text-sky-400">🗺️ 戰術地圖</button>
+      <button onclick="setMobileTab('city')" id="mtab-city" class="flex-1 py-2 text-center text-xs font-bold text-slate-400">🎖️ 據點指揮</button>
+      <button onclick="setMobileTab('ext')" id="mtab-ext" class="flex-1 py-2 text-center text-xs font-bold text-slate-400">🌐 美歐/動態</button>
+    </nav>
+  </div>
+
+  <!-- ==================== 3. MODALS ==================== -->
+
+  <!-- DISPATCH / MIXED ARMS MODAL -->
+  <div id="modal-dispatch" class="modal-overlay">
+    <div class="w-full max-w-md max-h-[90dvh] bg-slate-950 border-2 border-sky-500 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 id="dp-title" class="font-black text-sky-300 text-sm">⚔️ 編組出兵</h3>
+        <button onclick="closeModal('modal-dispatch')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">取消</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+        <div id="dp-route-info" class="p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-bold"></div>
+        <div id="dp-carrier-warn" class="hidden p-2 rounded-lg bg-amber-950/80 border border-amber-500/70 text-amber-200 text-[11px] font-bold">
+          🛳️ 提示：未搭配陸軍時，航母／海軍將發動艦載機海空突襲（重創敵港約 78% 守軍並返航），無法單獨登陸佔領港口！
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="setDispatchRatio(0.5)" class="flex-1 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold">派出 50%</button>
+          <button onclick="setDispatchRatio(0.8)" class="flex-1 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold">派出 80%</button>
+          <button onclick="setDispatchRatio(1.0)" class="flex-1 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold">全軍出擊</button>
+        </div>
+        <div id="dp-sliders" class="space-y-2.5"></div>
+      </div>
+      <div class="p-3 bg-slate-900 border-t border-slate-800">
+        <button onclick="confirmDispatch()" class="w-full touch-btn py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-sm shadow-lg">🚀 立即下達作戰命令</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAISENRYAKU CINEMATIC BATTLE THEATER MODAL -->
+  <div id="battle-modal" class="modal-overlay">
+    <div class="w-full max-w-2xl max-h-[94dvh] bg-[#040914] border-2 border-slate-400 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <!-- Top Bar (Strictly Single-line Buttons) -->
+      <div class="px-3 py-2 bg-slate-950 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[10px] font-black shrink-0">大戰略對決</span>
+          <div id="bt-header-title" class="flex items-center gap-1.5 text-xs sm:text-sm font-black text-white truncate"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-bt-speed" onclick="toggleBattleSpeed()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-[11px] font-black whitespace-nowrap">⏩ 2x</button>
+          <button onclick="skipBattleTheater()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-[11px] font-black whitespace-nowrap">⏭ 跳過</button>
+        </div>
+      </div>
+
+      <!-- Deployed Combined-Arms Composition Bar -->
+      <div id="bt-comp-bar" class="px-3 py-1.5 bg-slate-900/95 border-b border-slate-800 text-[10px] sm:text-[11px] flex flex-col sm:flex-row sm:justify-between gap-1 shrink-0"></div>
+
+      <!-- High-DPI Battle Canvas -->
+      <div class="relative w-full aspect-[16/9] max-h-[42dvh] bg-black shrink-0 overflow-hidden">
+        <canvas id="battle-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Result Banner (Placed BELOW Canvas so it never covers the action) -->
+      <div id="bt-result-banner" class="hidden px-3 py-2 bg-slate-900 border-y border-amber-500/60 text-center space-y-0.5 shrink-0">
+        <div id="bt-res-title" class="font-black text-xs sm:text-sm text-amber-300"></div>
+        <div id="bt-res-desc" class="text-[11px] text-slate-300"></div>
+      </div>
+
+      <!-- Classic Advanced Daisenryaku 3-Column Black/Silver Dashboard -->
+      <div class="p-2.5 bg-slate-950 grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
+        <!-- Attacker Box -->
+        <div class="daisen-box rounded-lg p-1.5 sm:p-2 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span id="bt-atk-name" class="text-[10px] sm:text-xs font-black text-emerald-400 truncate">進攻方</span>
+            <span id="bt-atk-cnt" class="text-sm sm:text-base font-black text-emerald-300 leading-none">10</span>
+          </div>
+          <div class="flex items-center justify-between text-[9px] text-amber-300 font-bold">
+            <span>INITIATIVE</span><span id="bt-atk-init">FIRST</span>
+          </div>
+          <div id="bt-atk-bars" class="flex gap-0.5 h-2.5 w-full"></div>
+        </div>
+
+        <!-- Center Stats Box -->
+        <div class="daisen-box rounded-lg p-1.5 sm:p-2 flex flex-col justify-center gap-0.5 text-[10px] sm:text-xs font-black">
+          <div class="grid grid-cols-3 text-center"><span id="bt-s-atk-a" class="text-emerald-400">68</span><span class="text-slate-300 text-[9px] sm:text-[10px]">ATTACK</span><span id="bt-s-atk-d" class="text-rose-400">52</span></div>
+          <div class="grid grid-cols-3 text-center"><span id="bt-s-def-a" class="text-emerald-400">45</span><span class="text-slate-300 text-[9px] sm:text-[10px]">DEFENCE</span><span id="bt-s-def-d" class="text-rose-400">58</span></div>
+          <div class="grid grid-cols-3 text-center"><span id="bt-s-exp-a" class="text-sky-400">20</span><span class="text-slate-300 text-[9px] sm:text-[10px]">EXP</span><span id="bt-s-exp-d" class="text-sky-400">15</span></div>
+          <div class="grid grid-cols-3 text-center border-t border-slate-700 pt-0.5"><span id="bt-s-tot-a" class="text-amber-300">74</span><span class="text-amber-200 text-[9px] sm:text-[10px]">TOTAL</span><span id="bt-s-tot-d" class="text-amber-300">61</span></div>
+        </div>
+
+        <!-- Defender Box -->
+        <div class="daisen-box rounded-lg p-1.5 sm:p-2 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span id="bt-def-name" class="text-[10px] sm:text-xs font-black text-rose-400 truncate">防守方</span>
+            <span id="bt-def-cnt" class="text-sm sm:text-base font-black text-rose-300 leading-none">10</span>
+          </div>
+          <div class="flex items-center justify-between text-[9px] text-sky-300 font-bold">
+            <span>INITIATIVE</span><span id="bt-def-init">WAIT</span>
+          </div>
+          <div id="bt-def-bars" class="flex gap-0.5 h-2.5 w-full"></div>
+        </div>
+      </div>
+
+      <!-- Close Button -->
+      <div id="bt-footer" class="hidden px-3 pb-3 bg-slate-950 shrink-0">
+        <button onclick="closeBattleTheater()" class="w-full touch-btn py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-sm">確認戰果並恢復即時戰局 ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIPLOMACY & MULTILATERAL ALLIANCES MODAL -->
+  <div id="modal-diplo" class="modal-overlay">
+    <div class="w-full max-w-2xl max-h-[90dvh] bg-slate-950 border-2 border-indigo-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 class="font-black text-indigo-300 text-sm">🤝 外交交涉、多邊聯盟與同盟補給</h3>
+        <button onclick="closeModal('modal-diplo')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div class="flex border-b border-slate-800 bg-slate-900/60 text-xs font-black">
+        <button id="dtab-bilateral" onclick="renderDiploModal('bilateral')" class="flex-1 py-2.5 text-sky-300 border-b-2 border-sky-400">🌐 雙邊外交與同盟互助</button>
+        <button id="dtab-alliances" onclick="renderDiploModal('alliances')" class="flex-1 py-2.5 text-slate-400">🏛️ 群體聯盟與共同基金</button>
+      </div>
+      <div id="diplo-body" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- BILATERAL NEGOTIATION CHIPS MODAL -->
+  <div id="modal-negotiate" class="modal-overlay">
+    <div class="w-full max-w-md max-h-[90dvh] bg-slate-950 border-2 border-amber-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 id="neg-title" class="font-black text-amber-300 text-sm">🕊️ 外交籌碼交涉</h3>
+        <button onclick="closeModal('modal-negotiate')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">取消</button>
+      </div>
+      <div id="neg-body" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MULTILATERAL ALLIANCE UNANIMOUS COUNCIL VOTE MODAL -->
+  <div id="modal-alliance-vote" class="modal-overlay">
+    <div class="w-full max-w-md max-h-[90dvh] bg-slate-950 border-2 border-sky-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 id="av-title" class="font-black text-sky-300 text-sm">🏛️ 聯盟理事會全體表決</h3>
+        <button onclick="closeModal('modal-alliance-vote')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div id="av-body" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- INTER-ALLY OPS (FUNDING / REQUEST TROOPS / GARRISON) MODAL -->
+  <div id="modal-ally-ops" class="modal-overlay">
+    <div class="w-full max-w-md max-h-[90dvh] bg-slate-950 border-2 border-cyan-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 id="ao-title" class="font-black text-cyan-300 text-sm">🤝 同盟國互助與協防</h3>
+        <button onclick="closeModal('modal-ally-ops')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div id="ao-body" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ESPIONAGE CENTER MODAL -->
+  <div id="modal-intel" class="modal-overlay">
+    <div class="w-full max-w-lg max-h-[90dvh] bg-slate-950 border-2 border-fuchsia-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 class="font-black text-fuchsia-300 text-sm">🕵️ 戰略諜報與認知作戰中心</h3>
+        <button onclick="closeModal('modal-intel')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div id="intel-body" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TECH / MILITARY R&D MODAL -->
+  <div id="modal-tech" class="modal-overlay">
+    <div class="w-full max-w-lg max-h-[90dvh] bg-slate-950 border-2 border-emerald-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 class="font-black text-emerald-300 text-sm">🔧 三軍裝備庫與軍工研發</h3>
+        <button onclick="closeModal('modal-tech')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div id="tech-body" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- NUCLEAR / DEFCON MODAL -->
+  <div id="modal-nuke" class="modal-overlay">
+    <div class="w-full max-w-md max-h-[90dvh] bg-slate-950 border-2 border-amber-500 rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <h3 class="font-black text-amber-300 text-sm">☢️ 戰略核武與 DEFCON 指揮部</h3>
+        <button onclick="closeModal('modal-nuke')" class="px-2.5 py-1 rounded bg-slate-800 text-xs text-slate-300">關閉</button>
+      </div>
+      <div id="nuke-body" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- HISTORICAL CRISIS EVENT MODAL (WITH ANIMATION CANVAS) -->
+  <div id="modal-event" class="modal-overlay">
+    <div class="w-full max-w-lg max-h-[92dvh] bg-slate-950 border-2 border-sky-400 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <span id="ev-tag" class="px-2 py-0.5 rounded bg-rose-900/80 text-rose-200 text-[10px] font-black">🚨 重大歷史危機</span>
+        <span id="ev-date" class="text-[11px] font-mono text-sky-300 font-bold">2022/02/24</span>
+      </div>
+      <div class="w-full h-32 sm:h-36 bg-black relative shrink-0 border-b border-slate-800">
+        <canvas id="event-canvas" class="w-full h-full block"></canvas>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-3">
+        <h3 id="ev-title" class="text-base sm:text-lg font-black text-white leading-snug"></h3>
+        <p id="ev-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+        <div id="ev-choices" class="space-y-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PURE VECTOR SVG FLAGS (ALL 11 NATIONS - ZERO EMOJI GARBLED TEXT)
+       ========================================================================= */
+    function getFlagInnerSVG(cid) {
+      switch (cid) {
+        case 'ukraine':
+          return `<rect width="60" height="20" fill="#005BBB"/><rect y="20" width="60" height="20" fill="#FFD500"/>`;
+        case 'russia':
+          return `<rect width="60" height="13.4" fill="#FFFFFF"/><rect y="13.3" width="60" height="13.4" fill="#0039A6"/><rect y="26.6" width="60" height="13.4" fill="#D52B1E"/>`;
+        case 'poland':
+          return `<rect width="60" height="20" fill="#FFFFFF"/><rect y="20" width="60" height="20" fill="#DC143C"/>`;
+        case 'belarus':
+          return `<rect width="60" height="26.7" fill="#C8313E"/><rect y="26.7" width="60" height="13.3" fill="#4AA657"/>
+            <rect width="10" height="40" fill="#FFFFFF"/>
+            <path d="M2,4 L5,1 L8,4 L5,7 Z M2,12 L5,9 L8,12 L5,15 Z M2,20 L5,17 L8,20 L5,23 Z M2,28 L5,25 L8,28 L5,31 Z M2,36 L5,33 L8,36 L5,39 Z" fill="#C8313E"/>`;
+        case 'finland':
+          return `<rect width="60" height="40" fill="#FFFFFF"/><rect x="17" width="10" height="40" fill="#003580"/><rect y="15" width="60" height="10" fill="#003580"/>`;
+        case 'kazakhstan':
+          return `<rect width="60" height="40" fill="#00AFCA"/>
+            <rect x="3" y="2" width="3.5" height="36" fill="#FEC50C" opacity="0.85"/>
+            <circle cx="33" cy="18" r="6.5" fill="#FEC50C"/>
+            <path d="M22,27 Q33,33 44,27 Q37,25 33,28 Q29,25 22,27 Z" fill="#FEC50C"/>`;
+        case 'mongolia':
+          return `<rect width="20" height="40" fill="#C4272F"/><rect x="20" width="20" height="40" fill="#015197"/><rect x="40" width="20" height="40" fill="#C4272F"/>
+            <g fill="#F9CF02">
+              <circle cx="10" cy="12" r="2.2"/><rect x="6" y="15" width="8" height="1.8"/><circle cx="10" cy="21" r="3"/><rect x="6" y="25" width="8" height="1.8"/>
+              <rect x="4.5" y="14" width="1.6" height="14"/><rect x="13.9" y="14" width="1.6" height="14"/>
+            </g>`;
+        case 'china':
+          return `<rect width="60" height="40" fill="#DE2910"/>
+            <polygon points="11,6 12.6,10.8 17.6,10.8 13.5,13.8 15.1,18.6 11,15.6 6.9,18.6 8.5,13.8 4.4,10.8 9.4,10.8" fill="#FFDE00"/>
+            <circle cx="21" cy="6.5" r="1.5" fill="#FFDE00"/><circle cx="24" cy="10.5" r="1.5" fill="#FFDE00"/>
+            <circle cx="24" cy="15.5" r="1.5" fill="#FFDE00"/><circle cx="21" cy="19.5" r="1.5" fill="#FFDE00"/>`;
+        case 'north_korea':
+          return `<rect width="60" height="40" fill="#024FA2"/><rect y="7" width="60" height="26" fill="#FFFFFF"/><rect y="8.8" width="60" height="22.4" fill="#ED1C27"/>
+            <circle cx="21" cy="20" r="7.5" fill="#FFFFFF"/>
+            <polygon points="21,13.5 22.8,18.4 28,18.4 23.8,21.5 25.4,26.5 21,23.4 16.6,26.5 18.2,21.5 14,18.4 19.2,18.4" fill="#ED1C27"/>`;
+        case 'south_korea':
+          return `<rect width="60" height="40" fill="#FFFFFF"/>
+            <circle cx="30" cy="20" r="8.5" fill="#CD2E3A"/>
+            <path d="M21.5,20 A8.5,8.5 0 0,0 38.5,20 A4.25,4.25 0 0,0 30,20 A4.25,4.25 0 0,1 21.5,20 Z" fill="#0047A0"/>
+            <g stroke="#111827" stroke-width="1.6" stroke-linecap="square">
+              <line x1="11" y1="11" x2="17" y2="7"/><line x1="12.5" y1="13.2" x2="18.5" y2="9.2"/>
+              <line x1="43" y1="7" x2="49" y2="11"/><line x1="41.5" y1="9.2" x2="47.5" y2="13.2"/>
+              <line x1="11" y1="29" x2="17" y2="33"/><line x1="12.5" y1="26.8" x2="18.5" y2="30.8"/>
+              <line x1="43" y1="33" x2="49" y2="29"/><line x1="41.5" y1="30.8" x2="47.5" y2="26.8"/>
+            </g>`;
+        case 'taiwan':
+          return `<rect width="60" height="40" fill="#FE0000"/><rect width="30" height="20" fill="#000095"/>
+            <g transform="translate(15,10)" fill="#FFFFFF">
+              <polygon points="0,-7.2 1.2,-3.8 3.6,-6.2 2.8,-2.8 6.2,-3.6 3.8,-1.2 7.2,0 3.8,1.2 6.2,3.6 2.8,2.8 3.6,6.2 1.2,3.8 0,7.2 -1.2,3.8 -3.6,6.2 -2.8,2.8 -6.2,3.6 -3.8,1.2 -7.2,0 -3.8,-1.2 -6.2,-3.6 -2.8,-2.8 -3.6,-6.2 -1.2,-3.8"/>
+              <circle r="3.4" fill="#000095"/><circle r="2.7" fill="#FFFFFF"/>
+            </g>`;
+        default:
+          return `<rect width="60" height="40" fill="#334155"/>`;
+      }
+    }
+
+    function renderFlagSvg(cid, w = 24, h = 16, extraClass = '') {
+      return `<svg viewBox="0 0 60 40" width="${w}" height="${h}" class="inline-block shrink-0 ${extraClass}" style="border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.6)">${getFlagInnerSVG(cid)}</svg>`;
+    }
+
+    /* =========================================================================
+       2. STATIC GAME DATA: 11 NATIONS, 37 CITIES, ROUTES, GEO POLYGONS, ALLIANCES
+       ========================================================================= */
+    const COMBAT_BRANCHES = ['army', 'artillery', 'navy', 'carrier', 'air', 'drone'];
+    const BRANCH_META = {
+      army:      { label:'陸軍', icon:'🪖', cost:22, qty:8,  power:1.0 },
+      artillery: { label:'砲兵', icon:'💥', cost:26, qty:3,  power:1.8 },
+      navy:      { label:'海軍', icon:'⚓', cost:28, qty:3,  power:1.7 },
+      carrier:   { label:'航母', icon:'🛳️', cost:75, qty:1,  power:6.5 },
+      air:       { label:'空軍', icon:'✈️', cost:30, qty:4,  power:2.0 },
+      drone:     { label:'無人機', icon:'🛸', cost:18, qty:6, power:0.9 }
+    };
+
+    const NATIONS_BASE = {
+      ukraine:     { id:'ukraine', name:'烏克蘭', core:true, color:'#eab308', money:120, stability:78, prestige:76, supply:76, diplo:5, intel:4, nukes:0, usaRel:75, euRel:75, usHostility:5, desc:'堅守基輔與黑海，善用海馬斯砲兵與無人機反攻失土。',
+        units:{ army:'T-64BV/豹2', artillery:'HIMARS海馬斯', navy:'島級巡邏艦', carrier:'盟軍輕型航母', air:'MiG-29/F-16', drone:'拜卡TB2' } },
+      russia:      { id:'russia', name:'俄羅斯', core:true, color:'#ef4444', money:160, stability:74, prestige:60, supply:86, diplo:4, intel:6, nukes:5, usaRel:-85, euRel:-80, usHostility:90, desc:'擁有龐大裝甲、2S19重砲、庫茲涅佐夫號航母、飛地與核威懾。',
+        units:{ army:'T-90M', artillery:'2S19/龍捲風', navy:'莫斯科級巡洋艦', carrier:'庫茲涅佐夫號', air:'Su-35', drone:'柳葉刀/天竺葵' } },
+      poland:      { id:'poland', name:'波蘭', core:false, color:'#f43f5e', money:125, stability:82, prestige:78, supply:88, diplo:5, intel:5, nukes:0, usaRel:80, euRel:75, usHostility:5, desc:'北約東翼核心，裝備蟹式自走砲與 M1A2 戰車。',
+        units:{ army:'M1A2艾布蘭', artillery:'蟹式自走砲', navy:'劍魚級巡防艦', carrier:'北約協防航母', air:'F-16C/D', drone:'戰友無人機' } },
+      belarus:     { id:'belarus', name:'白俄羅斯', core:false, color:'#84cc16', money:75, stability:68, prestige:45, supply:65, diplo:3, intel:3, nukes:0, usaRel:-55, euRel:-60, usHostility:75, desc:'俄軍北方門戶，擁有波羅乃茲遠程火箭砲。',
+        units:{ army:'T-72B3', artillery:'波羅乃茲遠火', navy:'內河砲艇', carrier:'輕型支援艦', air:'Su-25', drone:'偵察無人機' } },
+      finland:     { id:'finland', name:'芬蘭', core:false, color:'#38bdf8', money:120, stability:90, prestige:80, supply:85, diplo:5, intel:5, nukes:0, usaRel:65, euRel:85, usHostility:8, desc:'北歐精銳防禦強國，裝備 K9 雷霆自走砲與豹2A6。',
+        units:{ army:'豹2A6', artillery:'K9雷霆自走砲', navy:'哈米納飛彈艇', carrier:'北歐無人機母艦', air:'F/A-18', drone:'歐比托無人機' } },
+      kazakhstan:  { id:'kazakhstan', name:'哈薩克', core:false, color:'#14b8a6', money:105, stability:72, prestige:58, supply:75, diplo:4, intel:3, nukes:0, usaRel:10, euRel:20, usHostility:35, desc:'中亞能源心臟，於中俄歐之間維持多邊平衡外交。',
+        units:{ army:'T-72B', artillery:'Lynx火箭砲', navy:'裏海巡邏艦', carrier:'裏海支援母艦', air:'Su-30SM', drone:'翼龍無人機' } },
+      mongolia:    { id:'mongolia', name:'蒙古', core:false, color:'#a855f7', money:65, stability:76, prestige:52, supply:60, diplo:4, intel:3, nukes:0, usaRel:20, euRel:15, usHostility:20, desc:'夾處中俄之間的第三鄰國外交實踐者。',
+        units:{ army:'T-72A', artillery:'BM-21冰雹砲', navy:'內陸無海軍', carrier:'無', air:'MiG-29', drone:'高原偵察機' } },
+      china:       { id:'china', name:'中國', core:false, color:'#dc2626', money:225, stability:84, prestige:76, supply:95, diplo:6, intel:7, nukes:4, usaRel:-35, euRel:5, usHostility:65, desc:'東亞超級海空強權，擁有福建號航母打擊群與 PHL-191 遠火。',
+        units:{ army:'99A主戰車', artillery:'PHL-191遠火', navy:'055萬噸驅逐艦', carrier:'遼寧/福建號', air:'殲-20', drone:'翼龍/無偵-7' } },
+      north_korea: { id:'north_korea', name:'北韓', core:false, color:'#b91c1c', money:70, stability:70, prestige:40, supply:68, diplo:2, intel:4, nukes:2, usaRel:-90, euRel:-85, usHostility:85, desc:'擁有龐大谷山大砲陣群與核彈威懾。',
+        units:{ army:'先軍號', artillery:'谷山大砲/超遠火', navy:'鴨綠級護衛艦', carrier:'半潛支援艦', air:'MiG-29', drone:'晨星無人機' } },
+      south_korea: { id:'south_korea', name:'南韓', core:false, color:'#3b82f6', money:155, stability:84, prestige:80, supply:90, diplo:5, intel:6, nukes:0, usaRel:85, euRel:60, usHostility:5, desc:'高科技軍工強國，裝備 K2 黑豹、K9 自走砲與獨島級輕航母。',
+        units:{ army:'K2黑豹', artillery:'K9雷霆自走砲', navy:'世宗大王級', carrier:'獨島級輕航母', air:'F-35A/KF-21', drone:'玄武無人機' } },
+      taiwan:      { id:'taiwan', name:'台灣', core:false, color:'#06b6d4', money:145, stability:86, prestige:78, supply:88, diplo:5, intel:6, nukes:0, usaRel:78, euRel:55, usHostility:5, desc:'具備【台海天險】抗登陸 +45% 加成，裝備雷霆2000與F-16V。',
+        units:{ army:'M1A2T/雲豹', artillery:'雷霆2000遠火', navy:'基隆級/沱江艦', carrier:'輕型無人機母艦', air:'F-16V', drone:'騰雲無人機' } }
+    };
+
+    // 37 Strongholds accurately placed inside their respective geographic polygons
+    const CITIES_BASE = [
+      // Ukraine (5)
+      { id:'kyiv', name:'基輔', owner:'ukraine', x:305, y:352, capital:true, isPort:false, econ:4, fort:3, army:24, artillery:6, navy:0, carrier:0, air:8, drone:10 },
+      { id:'lviv', name:'利維夫', owner:'ukraine', x:230, y:365, capital:false, isPort:false, econ:3, fort:2, army:14, artillery:4, navy:0, carrier:0, air:5, drone:6 },
+      { id:'kharkiv', name:'哈爾科夫', owner:'ukraine', x:375, y:360, capital:false, isPort:false, econ:3, fort:2, army:16, artillery:5, navy:0, carrier:0, air:4, drone:8 },
+      { id:'odesa', name:'敖德薩港', owner:'ukraine', x:292, y:432, capital:false, isPort:true, econ:3, fort:2, army:12, artillery:3, navy:4, carrier:0, air:4, drone:6 },
+      { id:'mariupol', name:'馬立波港', owner:'ukraine', x:388, y:434, capital:false, isPort:true, econ:2, fort:3, army:12, artillery:3, navy:3, carrier:0, air:2, drone:4 },
+
+      // Russia (8 including Kaliningrad Exclave)
+      { id:'moscow', name:'莫斯科', owner:'russia', x:425, y:248, capital:true, isPort:false, econ:5, fort:4, army:34, artillery:10, navy:0, carrier:0, air:14, drone:12 },
+      { id:'stpetersburg', name:'聖彼得堡港', owner:'russia', x:345, y:168, capital:false, isPort:true, econ:4, fort:3, army:16, artillery:4, navy:8, carrier:1, air:8, drone:6 },
+      { id:'volgograd', name:'伏爾加格勒', owner:'russia', x:478, y:385, capital:false, isPort:false, econ:3, fort:2, army:20, artillery:7, navy:0, carrier:0, air:7, drone:8 },
+      { id:'sevastopol', name:'塞凡堡基地', owner:'russia', x:345, y:482, capital:false, isPort:true, econ:3, fort:3, army:14, artillery:4, navy:9, carrier:1, air:6, drone:6 },
+      { id:'yekaterinburg', name:'葉卡捷琳堡', owner:'russia', x:615, y:245, capital:false, isPort:false, econ:4, fort:2, army:16, artillery:5, navy:0, carrier:0, air:6, drone:4 },
+      { id:'novosibirsk', name:'新西伯利亞', owner:'russia', x:815, y:248, capital:false, isPort:false, econ:3, fort:2, army:14, artillery:4, navy:0, carrier:0, air:6, drone:4 },
+      { id:'vladivostok', name:'海參崴港', owner:'russia', x:1220, y:342, capital:false, isPort:true, econ:3, fort:2, army:12, artillery:4, navy:8, carrier:1, air:6, drone:5 },
+      { id:'kaliningrad', name:'加里寧格勒', owner:'russia', x:212, y:248, capital:false, isPort:true, isExclave:true, econ:3, fort:4, army:14, artillery:5, navy:6, carrier:0, air:6, drone:6 },
+
+      // Poland (3)
+      { id:'warsaw', name:'華沙', owner:'poland', x:195, y:315, capital:true, isPort:false, econ:4, fort:3, army:20, artillery:6, navy:0, carrier:0, air:10, drone:8 },
+      { id:'gdansk', name:'格但斯克港', owner:'poland', x:165, y:260, capital:false, isPort:true, econ:3, fort:2, army:10, artillery:3, navy:5, carrier:0, air:4, drone:4 },
+      { id:'krakow', name:'克拉科夫', owner:'poland', x:165, y:368, capital:false, isPort:false, econ:3, fort:2, army:12, artillery:4, navy:0, carrier:0, air:4, drone:4 },
+
+      // Belarus (2)
+      { id:'minsk', name:'明斯克', owner:'belarus', x:282, y:278, capital:true, isPort:false, econ:3, fort:2, army:16, artillery:5, navy:0, carrier:0, air:6, drone:4 },
+      { id:'gomel', name:'戈梅利', owner:'belarus', x:332, y:305, capital:false, isPort:false, econ:2, fort:2, army:12, artillery:4, navy:0, carrier:0, air:4, drone:4 },
+
+      // Finland (2)
+      { id:'helsinki', name:'赫爾辛基港', owner:'finland', x:256, y:166, capital:true, isPort:true, econ:4, fort:3, army:16, artillery:6, navy:6, carrier:0, air:9, drone:6 },
+      { id:'oulu', name:'奧盧', owner:'finland', x:265, y:102, capital:false, isPort:false, econ:3, fort:3, army:12, artillery:4, navy:0, carrier:0, air:5, drone:4 },
+
+      // Kazakhstan (3)
+      { id:'astana', name:'阿斯塔納', owner:'kazakhstan', x:655, y:352, capital:true, isPort:false, econ:4, fort:2, army:16, artillery:4, navy:0, carrier:0, air:6, drone:4 },
+      { id:'aktau', name:'阿克套港', owner:'kazakhstan', x:548, y:438, capital:false, isPort:true, econ:3, fort:2, army:10, artillery:2, navy:4, carrier:0, air:3, drone:3 },
+      { id:'almaty', name:'阿拉木圖', owner:'kazakhstan', x:755, y:422, capital:false, isPort:false, econ:3, fort:2, army:12, artillery:3, navy:0, carrier:0, air:5, drone:4 },
+
+      // Mongolia (2)
+      { id:'ulaanbaatar', name:'烏蘭巴托', owner:'mongolia', x:965, y:338, capital:true, isPort:false, econ:3, fort:2, army:12, artillery:3, navy:0, carrier:0, air:4, drone:3 },
+      { id:'darkhan', name:'達爾汗', owner:'mongolia', x:915, y:308, capital:false, isPort:false, econ:2, fort:2, army:8, artillery:2, navy:0, carrier:0, air:2, drone:2 },
+
+      // China (6)
+      { id:'beijing', name:'北京', owner:'china', x:1078, y:418, capital:true, isPort:false, econ:5, fort:4, army:32, artillery:10, navy:0, carrier:0, air:14, drone:14 },
+      { id:'qingdao', name:'青島港', owner:'china', x:1132, y:462, capital:false, isPort:true, econ:4, fort:3, army:14, artillery:4, navy:10, carrier:1, air:8, drone:8 },
+      { id:'shanghai', name:'上海港', owner:'china', x:1150, y:536, capital:false, isPort:true, econ:5, fort:3, army:16, artillery:5, navy:12, carrier:1, air:10, drone:10 },
+      { id:'guangzhou', name:'廣州港', owner:'china', x:1075, y:635, capital:false, isPort:true, econ:4, fort:3, army:16, artillery:5, navy:9, carrier:1, air:8, drone:8 },
+      { id:'chongqing', name:'重慶', owner:'china', x:988, y:558, capital:false, isPort:false, econ:4, fort:3, army:18, artillery:5, navy:0, carrier:0, air:8, drone:6 },
+      { id:'urumqi', name:'烏魯木齊', owner:'china', x:845, y:438, capital:false, isPort:false, econ:3, fort:2, army:14, artillery:4, navy:0, carrier:0, air:6, drone:6 },
+
+      // North Korea (2)
+      { id:'pyongyang', name:'平壤', owner:'north_korea', x:1192, y:416, capital:true, isPort:false, econ:2, fort:4, army:24, artillery:12, navy:0, carrier:0, air:6, drone:6 },
+      { id:'nampo', name:'南浦港', owner:'north_korea', x:1172, y:444, capital:false, isPort:true, econ:2, fort:3, army:12, artillery:6, navy:5, carrier:0, air:3, drone:4 },
+
+      // South Korea (2)
+      { id:'seoul', name:'首爾', owner:'south_korea', x:1222, y:468, capital:true, isPort:false, econ:5, fort:4, army:24, artillery:9, navy:0, carrier:0, air:12, drone:10 },
+      { id:'busan', name:'釜山港', owner:'south_korea', x:1244, y:508, capital:false, isPort:true, econ:4, fort:3, army:14, artillery:5, navy:10, carrier:1, air:8, drone:8 },
+
+      // Taiwan (2)
+      { id:'taipei', name:'台北港', owner:'taiwan', x:1182, y:604, capital:true, isPort:true, econ:5, fort:4, army:20, artillery:8, navy:8, carrier:0, air:12, drone:10 },
+      { id:'kaohsiung', name:'高雄港', owner:'taiwan', x:1172, y:656, capital:false, isPort:true, econ:4, fort:4, army:16, artillery:6, navy:8, carrier:0, air:8, drone:8 }
+    ];
+
+    const LAND_ROUTES = [
+      ['kyiv','lviv'],['kyiv','kharkiv'],['kyiv','odesa'],['kyiv','gomel'],['lviv','warsaw'],['lviv','krakow'],['lviv','odesa'],
+      ['kharkiv','mariupol'],['kharkiv','moscow'],['kharkiv','volgograd'],['odesa','mariupol'],['mariupol','volgograd'],['mariupol','sevastopol'],
+      ['warsaw','gdansk'],['warsaw','krakow'],['warsaw','minsk'],['warsaw','kaliningrad'],['gdansk','kaliningrad'],
+      ['minsk','gomel'],['minsk','moscow'],['minsk','stpetersburg'],['gomel','moscow'],
+      ['helsinki','oulu'],['helsinki','stpetersburg'],['oulu','stpetersburg'],
+      ['moscow','stpetersburg'],['moscow','volgograd'],['moscow','yekaterinburg'],
+      ['volgograd','aktau'],['volgograd','astana'],['yekaterinburg','astana'],['yekaterinburg','novosibirsk'],
+      ['astana','aktau'],['astana','almaty'],['almaty','urumqi'],['novosibirsk','darkhan'],['novosibirsk','almaty'],['novosibirsk','vladivostok'],
+      ['darkhan','ulaanbaatar'],['ulaanbaatar','beijing'],['ulaanbaatar','urumqi'],['urumqi','chongqing'],['urumqi','beijing'],
+      ['beijing','qingdao'],['beijing','shanghai'],['beijing','chongqing'],['beijing','pyongyang'],['beijing','vladivostok'],
+      ['qingdao','shanghai'],['shanghai','chongqing'],['shanghai','guangzhou'],['chongqing','guangzhou'],
+      ['pyongyang','nampo'],['pyongyang','seoul'],['pyongyang','vladivostok'],['seoul','busan'],['taipei','kaohsiung']
+    ];
+
+    const SEA_ROUTES = [
+      ['odesa','sevastopol'],['mariupol','sevastopol'],['odesa','mariupol'],
+      ['kaliningrad','stpetersburg'],['kaliningrad','helsinki'],['gdansk','helsinki'],['gdansk','kaliningrad'],['stpetersburg','helsinki'],
+      ['qingdao','nampo'],['qingdao','busan'],['qingdao','shanghai'],['shanghai','busan'],['shanghai','taipei'],['shanghai','guangzhou'],
+      ['guangzhou','kaohsiung'],['guangzhou','taipei'],['busan','vladivostok'],['busan','taipei'],['taipei','kaohsiung']
+    ];
+
+    // Geographic Polygons for Subtle Eurasian Continent & National Borders (#map-geo-layer)
+    const SURROUNDING_LANDS = [
+      // Western & Central Europe (Germany, Baltics, Balkans)
+      'M 20,180 L 145,175 L 155,250 L 142,320 L 150,395 L 220,420 L 255,455 L 210,515 L 85,500 L 10,410 Z',
+      // Scandinavia (Sweden/Norway)
+      'M 105,40 L 225,20 L 245,80 L 220,175 L 145,195 L 95,130 Z',
+      // Turkey / Anatolia & Middle East
+      'M 240,515 L 435,515 L 495,545 L 545,635 L 330,660 L 225,585 Z',
+      // Iran / South Central Asia / India
+      'M 505,485 L 670,485 L 810,505 L 885,595 L 820,735 L 640,735 L 545,635 Z',
+      // Southeast Asia
+      'M 885,595 L 1035,665 L 1015,765 L 885,755 Z',
+      // Japan Archipelago (Hokkaido, Honshu, Kyushu)
+      'M 1295,335 L 1345,320 L 1365,360 L 1320,385 Z',
+      'M 1280,415 L 1345,395 L 1365,455 L 1325,515 L 1285,505 L 1310,460 Z',
+      'M 1265,520 L 1295,518 L 1290,560 L 1260,552 Z'
+    ];
+
+    const NATION_POLYGONS = [
+      { id:'finland', label:'FINLAND 芬蘭', lx:255, ly:135, d:'M 235,62 L 292,55 L 312,115 L 302,176 L 236,184 L 226,125 Z' },
+      { id:'poland', label:'POLAND 波蘭', lx:182, ly:325, d:'M 146,252 L 202,248 L 228,274 L 224,335 L 208,382 L 146,386 L 138,315 Z' },
+      { id:'belarus', label:'BELARUS 白俄羅斯', lx:292, ly:282, d:'M 232,252 L 325,244 L 355,286 L 348,322 L 245,322 L 228,286 Z' },
+      { id:'ukraine', label:'UKRAINE 烏克蘭', lx:315, ly:388, d:'M 212,338 L 248,324 L 352,324 L 418,348 L 422,422 L 385,452 L 345,450 L 312,455 L 262,445 L 210,395 Z' },
+      { id:'russia', label:'RUSSIA 俄羅斯', lx:680, ly:185, d:'M 305,45 L 720,25 L 1290,45 L 1320,220 L 1255,365 L 1205,368 L 1165,305 L 1040,295 L 920,275 L 760,285 L 620,295 L 520,335 L 512,425 L 435,442 L 422,348 L 355,322 L 355,286 L 325,244 L 305,176 Z' },
+      // Crimea & Kaliningrad Exclave (Russia)
+      { id:'russia', label:'', lx:0, ly:0, d:'M 326,464 L 368,464 L 364,496 L 328,492 Z' },
+      { id:'russia', label:'', lx:0, ly:0, d:'M 196,236 L 226,236 L 228,256 L 198,256 Z' },
+      { id:'kazakhstan', label:'KAZAKHSTAN 哈薩克', lx:665, ly:385, d:'M 518,340 L 620,298 L 765,292 L 802,385 L 775,455 L 640,468 L 530,458 L 515,415 Z' },
+      { id:'mongolia', label:'MONGOLIA 蒙古', lx:955, ly:335, d:'M 812,302 L 922,282 L 1045,305 L 1035,366 L 875,375 L 810,348 Z' },
+      { id:'china', label:'CHINA 中國', lx:1015, ly:495, d:'M 805,355 L 875,378 L 1040,370 L 1165,315 L 1202,375 L 1162,438 L 1152,485 L 1178,545 L 1142,625 L 1062,665 L 942,638 L 865,555 L 795,462 Z' },
+      { id:'north_korea', label:'', lx:0, ly:0, d:'M 1166,396 L 1222,386 L 1230,446 L 1168,452 Z' },
+      { id:'south_korea', label:'', lx:0, ly:0, d:'M 1196,454 L 1248,450 L 1262,516 L 1212,522 Z' },
+      { id:'taiwan', label:'', lx:0, ly:0, d:'M 1170,592 L 1192,592 L 1188,668 L 1164,664 Z' }
+    ];
+
+    const SEA_LABELS = [
+      { name:'波羅的海', x:198, y:204 },
+      { name:'黑 海', x:308, y:496 },
+      { name:'裏 海', x:498, y:468 },
+      { name:'黃 海', x:1166, y:492 },
+      { name:'東 海', x:1215, y:565 },
+      { name:'台灣海峽', x:1138, y:634 },
+      { name:'日本海', x:1268, y:432 },
+      { name:'鄂霍次克海', x:1312, y:265 }
+    ];
+
+    const ALLIANCES_BASE = {
+      nato: { id:'nato', name:'北大西洋公約組織 (NATO)', icon:'🛡️', color:'text-sky-300', members:['poland','finland'], externalMembers:['usa','eu'], buffDesc:'防禦 +15%、空軍與情報加成、可定期請求北約共同基金撥款。' },
+      eurasia: { id:'eurasia', name:'歐亞戰略同盟 (中俄北韓)', icon:'🐉', color:'text-rose-300', members:['russia','china','north_korea'], externalMembers:[], buffDesc:'砲兵與裝甲攻擊 +15%、補給穩定、可定期請求同盟基金撥款。' },
+      indopacific: { id:'indopacific', name:'印太民主安保同盟', icon:'🌊', color:'text-cyan-300', members:['taiwan','south_korea'], externalMembers:['usa'], buffDesc:'海空與航母戰力 +18%、抗登陸防禦強化、可定期請求安保基金。' },
+      csto: { id:'csto', name:'集體安全條約組織 (CSTO)', icon:'⭐', color:'text-amber-300', members:['russia','belarus','kazakhstan'], externalMembers:[], buffDesc:'陸軍徵兵成本降低、邊境防禦強化、可定期請求集安基金。' }
+    };
+
+    /* =========================================================================
+       3. AUDIO SYNTHESIS ENGINE (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playSFX(type) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'alert') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.1);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'cannon') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'mg') {
+          osc.type = 'square'; osc.frequency.setValueAtTime(320 + Math.random()*120, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.04);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.start(now); osc.stop(now + 0.045);
+        } else if (type === 'nuke') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(95, now); osc.frequency.exponentialRampToValueAtTime(22, now + 0.9);
+          gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          osc.start(now); osc.stop(now + 0.95);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. DEVICE DETECTION ENGINE (iPad Air 2026 / Mobile / Desktop)
+       ========================================================================= */
+    const DEVICE_MODES = ['desktop', 'ipad-land', 'ipad-port', 'mobile'];
+    let currentDeviceMode = 'desktop';
+    let manualDeviceOverride = false;
+
+    function detectDeviceMode() {
+      if (manualDeviceOverride) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      const isIpadUA = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIpadUA || (w >= 740 && w <= 1366 && navigator.maxTouchPoints > 0)) {
+        currentDeviceMode = w >= h ? 'ipad-land' : 'ipad-port';
+      } else if (w < 768) {
+        currentDeviceMode = 'mobile';
+      } else {
+        currentDeviceMode = 'desktop';
+      }
+      applyDeviceMode();
+    }
+
+    function applyDeviceMode() {
+      document.body.classList.remove('mode-desktop', 'mode-ipad-land', 'mode-ipad-port', 'mode-mobile');
+      document.body.classList.add(`mode-${currentDeviceMode}`);
+      const labels = { desktop:'💻 電腦', 'ipad-land':'📱 iPad 橫向', 'ipad-port':'📱 iPad 直向', mobile:'📱 行動電話' };
+      const btn = document.getElementById('btn-device-mode');
+      if (btn) btn.textContent = labels[currentDeviceMode];
+      resizeMapFXCanvas();
+    }
+
+    function cycleDeviceMode() {
+      manualDeviceOverride = true;
+      const idx = (DEVICE_MODES.indexOf(currentDeviceMode) + 1) % DEVICE_MODES.length;
+      currentDeviceMode = DEVICE_MODES[idx];
+      applyDeviceMode();
+      showToast(`已切換最佳化版面：${document.getElementById('btn-device-mode').textContent}`);
+    }
+
+    function setMobileTab(tab) {
+      const left = document.getElementById('left-sidebar'), right = document.getElementById('right-sidebar');
+      left.classList.remove('mobile-open'); right.classList.remove('mobile-open');
+      if (tab === 'ext') left.classList.add('mobile-open');
+      if (tab === 'city') right.classList.add('mobile-open');
+      ['map','city','ext'].forEach(t => {
+        const el = document.getElementById(`mtab-${t}`);
+        if (el) el.className = `flex-1 py-2 text-center text-xs ${t===tab ? 'font-black text-sky-400' : 'font-bold text-slate-400'}`;
+      });
+    }
+
+    /* =========================================================================
+       5. START SCREEN & GAME STATE INITIALIZATION
+       ========================================================================= */
+    let selectedStartNation = 'ukraine';
+    let state = null;
+    let rtsRaf = null;
+    let lastFrameTime = 0;
+
+    function initStartScreen() {
+      const coreGrid = document.getElementById('start-core-grid');
+      const otherGrid = document.getElementById('start-other-grid');
+      const nations = Object.values(NATIONS_BASE);
+
+      const renderCard = (n, isCore) => `
+        <div onclick="selectStartNation('${n.id}')" id="scard-${n.id}"
+          class="cursor-pointer p-3.5 rounded-2xl bg-slate-900/90 border-2 ${n.id === selectedStartNation ? 'border-sky-400 bg-sky-950/40 shadow-lg shadow-sky-500/20' : 'border-slate-800 hover:border-slate-600'} transition flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              ${renderFlagSvg(n.id, isCore ? 44 : 34, isCore ? 30 : 23)}
+              <div>
+                <div class="font-black ${isCore ? 'text-base' : 'text-sm'} text-white flex items-center gap-1.5">
+                  ${n.name}
+                  ${isCore ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/40">核心交戰</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400">💰$${n.money} · ☢️${n.nukes} · 🇺🇸敵對 ${n.usHostility}%</div>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); selectedStartNation='${n.id}'; launchSelectedNation();" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black shrink-0">直接開始</button>
+          </div>
+          <div class="text-[11px] text-slate-300 leading-snug">${n.desc}</div>
+        </div>
+      `;
+
+      coreGrid.innerHTML = nations.filter(n => n.core).map(n => renderCard(n, true)).join('');
+      otherGrid.innerHTML = nations.filter(n => !n.core).map(n => renderCard(n, false)).join('');
+      updateStartPreview();
+    }
+
+    function selectStartNation(cid) {
+      selectedStartNation = cid;
+      playSFX('click');
+      Object.keys(NATIONS_BASE).forEach(id => {
+        const el = document.getElementById(`scard-${id}`);
+        if (!el) return;
+        if (id === cid) el.className = el.className.replace('border-slate-800 hover:border-slate-600', 'border-sky-400 bg-sky-950/40 shadow-lg shadow-sky-500/20');
+        else el.className = el.className.replace('border-sky-400 bg-sky-950/40 shadow-lg shadow-sky-500/20', 'border-slate-800 hover:border-slate-600');
+      });
+      updateStartPreview();
+    }
+
+    function updateStartPreview() {
+      const n = NATIONS_BASE[selectedStartNation];
+      document.getElementById('start-selected-preview').innerHTML = `
+        ${renderFlagSvg(n.id, 36, 24)}
+        <div>
+          <div class="text-white font-black text-sm">已選擇：${n.name}</div>
+          <div class="text-[11px] text-slate-400">主力軍備：${n.units.army} / ${n.units.artillery} / ${n.units.air}</div>
+        </div>
+      `;
+    }
+
+    function launchSelectedNation() {
+      playSFX('alert');
+      startGame(selectedStartNation);
+    }
+
+    function startGame(cid) {
+      state = {
+        started: true, player: cid, simHours: 0, paused: false, speed: 1, autoTheater: true,
+        incomeTimer: 0, aiTimer: 0, defcon: 4, geoMode: 'subtle',
+        nations: JSON.parse(JSON.stringify(NATIONS_BASE)),
+        cities: JSON.parse(JSON.stringify(CITIES_BASE)).map(c => ({ ...c, origOwner: c.owner, rad: 0, alliedGarrison: 0, garrisonNation: null })),
+        relations: {}, bilateral: {},
+        alliances: JSON.parse(JSON.stringify(ALLIANCES_BASE)),
+        allianceFundCd: {}, allyFundCd: {},
+        usaPartner: false, euPartner: false, usaAidTimer: 0, euAidTimer: 0,
+        tech: { army: 1, artillery: 1, navy: 1, carrier: 1, air: 1, drone: 1 },
+        scoutedUntilHour: {}, aiIntents: [],
+        publicFeed: [
+          { tag:'北約 NATO', color:'text-sky-300', text:'啟動東翼防空警戒，波蘭與芬蘭進入高度戰備。' },
+          { tag:'歐亞同盟', color:'text-rose-300', text:'中俄北韓密切關注歐亞局勢，重砲與裝甲部隊待命。' },
+          { tag:'印太安保', color:'text-cyan-300', text:'台灣與南韓海空雷達網與航母監控系統全面啟動。' }
+        ],
+        triggeredEvents: {}, selectedCityId: null, gameOver: false,
+        movingUnits: [], mapEffects: []
+      };
+
+      // Initialize Bilateral Relations & War State
+      const ids = Object.keys(state.nations);
+      ids.forEach(a => {
+        state.relations[a] = {};
+        ids.forEach(b => { state.relations[a][b] = 'neutral'; });
+      });
+      setRelation('ukraine', 'russia', 'war');
+      setRelation('ukraine', 'belarus', 'war');
+      setRelation('russia', 'belarus', 'ally');
+      setRelation('russia', 'china', 'ally');
+      setRelation('poland', 'finland', 'ally');
+      setRelation('taiwan', 'south_korea', 'ally');
+
+      ids.forEach(id => {
+        if (id === cid) return;
+        const rel = getRelation(cid, id);
+        state.bilateral[id] = {
+          rel: rel === 'war' ? -85 : (rel === 'ally' ? 70 : 5),
+          hostility: rel === 'war' ? 90 : (rel === 'ally' ? 5 : 28)
+        };
+      });
+
+      const pInit = state.nations[cid];
+      state.usaPartner = (pInit.usHostility < 55 && pInit.usaRel >= 60);
+      state.euPartner  = (pInit.usHostility < 55 && pInit.euRel >= 55);
+
+      document.getElementById('start-screen').classList.add('hidden-screen');
+      renderGeoLayer();
+      const cap = state.cities.find(c => c.owner === cid && c.capital) || state.cities.find(c => c.owner === cid);
+      if (cap) state.selectedCityId = cap.id;
+
+      focusCamera(cid === 'china' || cid === 'taiwan' || cid === 'south_korea' || cid === 'north_korea' ? 'asia' : 'europe');
+      renderAll();
+
+      // Trigger Day 1 Crisis Event after brief delay
+      setTimeout(() => triggerEventById('day1_invasion'), 450);
+
+      if (rtsRaf) cancelAnimationFrame(rtsRaf);
+      lastFrameTime = performance.now();
+      rtsRaf = requestAnimationFrame(rtsMainLoop);
+    }
+
+    function getRelation(a, b) { return (state.relations[a] && state.relations[a][b]) || 'neutral'; }
+    function setRelation(a, b, val) {
+      if (!state.relations[a]) state.relations[a] = {};
+      if (!state.relations[b]) state.relations[b] = {};
+      state.relations[a][b] = val; state.relations[b][a] = val;
+    }
+    function isAlly(a, b) {
+      if (a === b) return true;
+      if (getRelation(a, b) === 'ally') return true;
+      return Object.values(state.alliances).some(al => al.members.includes(a) && al.members.includes(b));
+    }
+    function getTotalNavalUnits(obj) { return obj ? ((obj.navy || 0) + (obj.carrier || 0)) : 0; }
+    function getCap(cid = state.player) { return state.cities.find(c => c.owner === cid && c.capital) || state.cities.find(c => c.owner === cid); }
+    function getConnections(cityId, routes) {
+      const res = [];
+      routes.forEach(([a, b]) => {
+        if (a === cityId) { const c = state.cities.find(x => x.id === b); if (c) res.push(c); }
+        else if (b === cityId) { const c = state.cities.find(x => x.id === a); if (c) res.push(c); }
+      });
+      return res;
+    }
+
+    /* =========================================================================
+       6. SUBTLE EURASIAN GEOGRAPHY & VECTOR SVG FLAG MAP RENDERING
+       ========================================================================= */
+    function renderGeoLayer() {
+      const g = document.getElementById('map-geo-layer');
+      let html = '';
+
+      // Subtle Lat/Lon Tactical Grid
+      for (let x = 0; x <= 1400; x += 100) html += `<line x1="${x}" y1="0" x2="${x}" y2="780" stroke="rgba(56,189,248,0.055)" stroke-width="1"/>`;
+      for (let y = 0; y <= 780; y += 100) html += `<line x1="0" y1="${y}" x2="1400" y2="${y}" stroke="rgba(56,189,248,0.055)" stroke-width="1"/>`;
+
+      // Surrounding Non-Playable Continent Silhouettes
+      SURROUNDING_LANDS.forEach(d => {
+        html += `<path d="${d}" fill="#0b1525" fill-opacity="0.58" stroke="rgba(100,150,210,0.16)" stroke-width="1"/>`;
+      });
+
+      // 11 Playable Nation Polygons (Subtle Faction Tint + Dashed Borders)
+      NATION_POLYGONS.forEach(p => {
+        const col = NATIONS_BASE[p.id] ? NATIONS_BASE[p.id].color : '#38bdf8';
+        html += `<path class="nation-poly" d="${p.d}" fill="${col}" stroke="rgba(186,230,253,0.32)" stroke-dasharray="4 3" stroke-width="1.15" filter="url(#coast-glow)"/>`;
+        if (p.label) {
+          html += `<text class="nation-watermark" x="${p.lx}" y="${p.ly}" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="900" letter-spacing="3" style="pointer-events:none">${p.label}</text>`;
+        }
+      });
+
+      // Sea Labels
+      SEA_LABELS.forEach(s => {
+        html += `<text class="sea-label" x="${s.x}" y="${s.y}" text-anchor="middle" fill="#7dd3fc" font-size="11" font-style="italic" font-weight="700" letter-spacing="2" style="pointer-events:none">${s.name}</text>`;
+      });
+
+      g.innerHTML = html;
+    }
+
+    function cycleGeoMode() {
+      const modes = ['subtle', 'clear', 'minimal'];
+      const labels = { subtle:'🗺️ 國界: 隱約', clear:'🗺️ 國界: 清晰', minimal:'🗺️ 國界: 極簡' };
+      state.geoMode = modes[(modes.indexOf(state.geoMode) + 1) % modes.length];
+      const g = document.getElementById('map-geo-layer');
+      g.classList.remove('geo-subtle', 'geo-clear', 'geo-minimal');
+      g.classList.add(`geo-${state.geoMode}`);
+      document.getElementById('btn-geo-mode').textContent = labels[state.geoMode];
+    }
+
+    function renderMap() {
+      if (!state) return;
+      // 1. Routes
+      const rLayer = document.getElementById('map-routes-layer');
+      let rHtml = '';
+      LAND_ROUTES.forEach(([aId, bId]) => {
+        const a = state.cities.find(c => c.id === aId), b = state.cities.find(c => c.id === bId);
+        if (a && b) rHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="rgba(148,163,184,0.22)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+      });
+      SEA_ROUTES.forEach(([aId, bId]) => {
+        const a = state.cities.find(c => c.id === aId), b = state.cities.find(c => c.id === bId);
+        if (a && b) rHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="rgba(56,189,248,0.26)" stroke-width="1.3" stroke-dasharray="2 4"/>`;
+      });
+      rLayer.innerHTML = rHtml;
+
+      // 2. Overlay Layer (AI Intel Arrows & Dispatch Targets)
+      const oLayer = document.getElementById('map-overlay-layer');
+      let oHtml = '';
+      state.aiIntents.forEach(it => {
+        if ((state.scoutedUntilHour[it.owner] || 0) > state.simHours) {
+          const a = state.cities.find(c => c.id === it.fromId), b = state.cities.find(c => c.id === it.toId);
+          if (a && b) oHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-intel)"/>`;
+        }
+      });
+      if (dispatchMode && dispatchFromId) {
+        const from = state.cities.find(c => c.id === dispatchFromId);
+        Object.keys(dispatchTargets).forEach(tid => {
+          const to = state.cities.find(c => c.id === tid);
+          if (from && to) {
+            const col = dispatchMode === 'deploy' ? '#10b981' : (dispatchMode === 'strike' ? '#f59e0b' : '#f43f5e');
+            oHtml += `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${col}" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.85"/>`;
+            oHtml += `<circle cx="${to.x}" cy="${to.y}" r="24" fill="none" stroke="${col}" stroke-width="2.5" class="svg-pulse"/>`;
+          }
+        });
+      }
+      oLayer.innerHTML = oHtml;
+
+      // 3. Strongholds with Pure Vector SVG Circular Flag Badges
+      const cLayer = document.getElementById('map-cities-layer');
+      let cHtml = '';
+      state.cities.forEach(c => {
+        const n = state.nations[c.owner];
+        const r = c.capital ? 18 : 14.5;
+        const isSel = state.selectedCityId === c.id;
+        const isVisible = c.owner === state.player || isAlly(state.player, c.owner) || (state.scoutedUntilHour[c.owner] || 0) > state.simHours;
+        const totUnits = COMBAT_BRANCHES.reduce((s, k) => s + (c[k] || 0), 0);
+        const labelW = Math.max(46, c.name.length * 10.5 + 14);
+        const borderCol = c.isExclave ? '#f97316' : (c.capital ? '#fbbf24' : (c.isPort ? '#22d3ee' : n.color));
+
+        cHtml += `<g transform="translate(${c.x},${c.y})" class="cursor-pointer" onclick="onCityClick('${c.id}')">`;
+
+        // Selection or Port Wave Halo
+        if (isSel) {
+          cHtml += `<circle r="${r + 7}" fill="none" stroke="#38bdf8" stroke-width="2.5" class="svg-pulse"/>`;
+        }
+        if (c.isPort) {
+          cHtml += `<circle r="${r + 4}" fill="none" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>`;
+        }
+        if (c.rad > 0) {
+          cHtml += `<circle r="${r + 9}" fill="rgba(163,230,53,0.18)" stroke="#a3e635" stroke-width="2" class="svg-pulse"/>`;
+        }
+
+        // Outer Metallic Shadow Ring
+        cHtml += `<circle r="${r + 2.2}" fill="#020617" filter="url(#badge-shadow)"/>`;
+
+        // Circular Clipped Vector Flag
+        const dSize = r * 2;
+        cHtml += `
+          <svg x="${-r}" y="${-r}" width="${dSize}" height="${dSize}" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" clip-path="url(#flag-clip-cap)">
+            ${getFlagInnerSVG(c.owner)}
+          </svg>
+        `;
+
+        // Glass Shine + Inner Metallic Faction Ring
+        cHtml += `<circle r="${r}" fill="url(#glass-shine)" stroke="${borderCol}" stroke-width="${c.capital ? 2.6 : 2}"/>`;
+
+        // Capital Star Corner Badge (Top-Right)
+        if (c.capital) {
+          cHtml += `<g transform="translate(${r - 2},${-r + 2})">
+            <circle r="6.5" fill="#f59e0b" stroke="#020617" stroke-width="1.4"/>
+            <text y="3.2" text-anchor="middle" fill="#020617" font-size="9" font-weight="900">★</text>
+          </g>`;
+        }
+
+        // Port Anchor Corner Badge (Top-Left)
+        if (c.isPort) {
+          cHtml += `<g transform="translate(${-r + 2},${-r + 2})">
+            <circle r="6.5" fill="#0891b2" stroke="#020617" stroke-width="1.4"/>
+            <text y="3.1" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="900">⚓</text>
+          </g>`;
+        }
+
+        // Kaliningrad Exclave Tag (Top)
+        if (c.isExclave) {
+          cHtml += `<g transform="translate(0,${-r - 12})">
+            <rect x="-22" y="-7" width="44" height="13" rx="6" fill="#9a3412" stroke="#fb923c" stroke-width="1"/>
+            <text y="2.5" text-anchor="middle" fill="#fff7ed" font-size="8.5" font-weight="900">俄飛地</text>
+          </g>`;
+        }
+
+        // Allied Garrison Mini-Flag Badge (Bottom-Left)
+        if (c.alliedGarrison > 0 && c.garrisonNation) {
+          cHtml += `<g transform="translate(${-r + 2},${r - 2})">
+            <circle r="7.5" fill="#020617" stroke="#10b981" stroke-width="1.5"/>
+            <svg x="-6" y="-6" width="12" height="12" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" clip-path="url(#flag-clip-city)">
+              ${getFlagInnerSVG(c.garrisonNation)}
+            </svg>
+          </g>`;
+        }
+
+        // Crisp No-Blur City Name Capsule (Bottom)
+        cHtml += `<g transform="translate(0,${r + 12})">
+          <rect x="${-labelW / 2}" y="-8.5" width="${labelW}" height="16.5" rx="8" fill="rgba(7,13,25,0.92)" stroke="${borderCol}" stroke-width="1"/>
+          <text y="3" text-anchor="middle" fill="#f8fafc" font-size="10.2" font-weight="700" style="pointer-events:none">${c.name}</text>
+        </g>`;
+
+        // Troop Count / Fog-of-War Pill (Right)
+        const pillText = isVisible ? String(totUnits) : '?';
+        const pillBg = isVisible ? 'rgba(7,13,25,0.94)' : 'rgba(59,7,100,0.92)';
+        const pillStroke = isVisible ? n.color : '#c084fc';
+        const pillColor = isVisible ? '#f8fafc' : '#e9d5ff';
+        cHtml += `<g transform="translate(${r + 16},0)">
+          <rect x="-13" y="-8" width="26" height="16" rx="7" fill="${pillBg}" stroke="${pillStroke}" stroke-width="1.2"/>
+          <text y="3.3" text-anchor="middle" fill="${pillColor}" font-size="9.5" font-weight="900" style="pointer-events:none">${pillText}</text>
+        </g>`;
+
+        cHtml += `</g>`;
+      });
+      cLayer.innerHTML = cHtml;
+    }
+
+    /* =========================================================================
+       7. MAP PAN / ZOOM / PINCH-TO-ZOOM & SYNCED FX CANVAS
+       ========================================================================= */
+    let cam = { x: 0, y: 0, scale: 1 };
+    let isDragging = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 };
+    let pinchStartDist = 0, pinchStartScale = 1;
+
+    function applyCamera() {
+      const vp = document.getElementById('map-viewport');
+      if (vp) vp.setAttribute('transform', `translate(${cam.x},${cam.y}) scale(${cam.scale})`);
+    }
+    function focusCamera(region) {
+      if (region === 'all') cam = { x: 0, y: 0, scale: 1 };
+      else if (region === 'europe') cam = { x: -160, y: -140, scale: 1.75 };
+      else if (region === 'asia') cam = { x: -1250, y: -420, scale: 1.85 };
+      applyCamera();
+    }
+    function zoomMap(factor) {
+      const next = Math.max(0.7, Math.min(3.2, cam.scale * factor));
+      const ratio = next / cam.scale;
+      cam.x = 700 - (700 - cam.x) * ratio;
+      cam.y = 390 - (390 - cam.y) * ratio;
+      cam.scale = next;
+      applyCamera();
+    }
+
+    function initMapInteractions() {
+      const box = document.getElementById('map-container');
+      box.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoomMap(e.deltaY < 0 ? 1.12 : 0.89);
+      }, { passive: false });
+
+      box.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        isDragging = true; dragStart = { x: e.clientX, y: e.clientY }; camStart = { x: cam.x, y: cam.y };
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const rect = box.getBoundingClientRect();
+        const sx = 1400 / Math.max(1, rect.width);
+        cam.x = camStart.x + (e.clientX - dragStart.x) * sx;
+        cam.y = camStart.y + (e.clientY - dragStart.y) * sx;
+        applyCamera();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      box.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          camStart = { x: cam.x, y: cam.y };
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartScale = cam.scale;
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && isDragging) {
+          const rect = box.getBoundingClientRect();
+          const sx = 1400 / Math.max(1, rect.width);
+          cam.x = camStart.x + (e.touches[0].clientX - dragStart.x) * sx;
+          cam.y = camStart.y + (e.touches[0].clientY - dragStart.y) * sx;
+          applyCamera();
+        } else if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          cam.scale = Math.max(0.7, Math.min(3.2, pinchStartScale * (dist / pinchStartDist)));
+          applyCamera();
+        }
+      }, { passive: false });
+      box.addEventListener('touchend', () => { isDragging = false; pinchStartDist = 0; });
+    }
+
+    function resizeMapFXCanvas() {
+      const c = document.getElementById('map-fx-canvas');
+      if (!c) return;
+      const rect = c.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.max(1, rect.width * dpr);
+      c.height = Math.max(1, rect.height * dpr);
+    }
+
+    function mapToCanvasPt(mx, my) {
+      const svg = document.getElementById('war-map-svg');
+      const rect = svg.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const scaleFit = Math.min(rect.width / 1400, rect.height / 780);
+      const offX = (rect.width - 1400 * scaleFit) / 2;
+      const offY = (rect.height - 780 * scaleFit) / 2;
+      const vx = mx * cam.scale + cam.x;
+      const vy = my * cam.scale + cam.y;
+      return { x: (offX + vx * scaleFit) * dpr, y: (offY + vy * scaleFit) * dpr, s: scaleFit * cam.scale * dpr };
+    }
+
+    function addMapEffect(x, y, type, color = '#f97316', scale = 1) {
+      state.mapEffects.push({ x, y, type, color, scale, t: 0, maxT: type === 'nuke' ? 2.6 : 1.1 });
+    }
+
+    function renderMapFXCanvas(dt) {
+      const c = document.getElementById('map-fx-canvas');
+      if (!c || !state) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Draw Real-Time Moving Units
+      state.movingUnits.forEach(u => {
+        const mx = u.fromX + (u.toX - u.fromX) * u.progress;
+        const my = u.fromY + (u.toY - u.fromY) * u.progress;
+        const arc = (u.type === 'artillery' || u.type === 'nuke') ? -Math.sin(u.progress * Math.PI) * (u.type === 'nuke' ? 85 : 38) : 0;
+        const pt = mapToCanvasPt(mx, my + arc);
+        const ang = Math.atan2(u.toY - u.fromY, u.toX - u.fromX);
+        const col = state.nations[u.owner]?.color || '#38bdf8';
+
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(ang);
+        const sz = Math.max(7, 9 * pt.s);
+
+        if (u.type === 'nuke') {
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(0, 0, sz*1.3, sz*0.45, 0, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = 'rgba(239,68,68,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+        } else if (u.type === 'air' || u.type === 'drone') {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(sz*1.1, 0); ctx.lineTo(-sz*0.8, -sz*0.7); ctx.lineTo(-sz*0.4, 0); ctx.lineTo(-sz*0.8, sz*0.7); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(56,189,248,0.6)'; ctx.fillRect(-sz*1.6, -1.5, sz*0.9, 3);
+        } else if (u.type === 'navy' || u.type === 'carrier') {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(sz*1.3, 0); ctx.lineTo(sz*0.6, -sz*0.45); ctx.lineTo(-sz*1.1, -sz*0.45); ctx.lineTo(-sz*1.1, sz*0.45); ctx.lineTo(sz*0.6, sz*0.45); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(224,242,254,0.6)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-sz*1.1, -sz*0.4); ctx.lineTo(-sz*2, -sz*0.9); ctx.moveTo(-sz*1.1, sz*0.4); ctx.lineTo(-sz*2, sz*0.9); ctx.stroke();
+        } else {
+          ctx.fillStyle = col; ctx.fillRect(-sz*0.8, -sz*0.5, sz*1.6, sz);
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, -1.5, sz*1.1, 3);
+        }
+        ctx.restore();
+      });
+
+      // Draw Semi-Transparent Explosions & Shockwaves
+      for (let i = state.mapEffects.length - 1; i >= 0; i--) {
+        const fx = state.mapEffects[i];
+        fx.t += dt;
+        if (fx.t >= fx.maxT) { state.mapEffects.splice(i, 1); continue; }
+        const p = fx.t / fx.maxT;
+        const pt = mapToCanvasPt(fx.x, fx.y);
+        const rad = (10 + p * (fx.type === 'nuke' ? 75 : 32)) * fx.scale * pt.s;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = fx.color; ctx.lineWidth = (fx.type === 'nuke' ? 5 : 2.5) * (1 - p); ctx.stroke();
+        ctx.fillStyle = fx.color; ctx.globalAlpha = Math.max(0, (1 - p) * 0.35); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       8. RTS CORE LOOP, PERIODIC USA/EU AID, AI ENGINE & BFS ALLY SUPPLY
+       ========================================================================= */
+    function togglePause() {
+      state.paused = !state.paused;
+      document.getElementById('btn-pause').textContent = state.paused ? '▶' : '⏸';
+    }
+    function setSpeed(s) {
+      state.speed = s;
+      [1, 2, 4].forEach(v => {
+        const b = document.getElementById(`spd-${v}`);
+        if (b) b.className = v === s ? 'px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px]' : 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]';
+      });
+    }
+    function toggleAutoTheater() {
+      state.autoTheater = !state.autoTheater;
+      const b = document.getElementById('btn-auto-theater');
+      b.textContent = `🎬 自動對決: ${state.autoTheater ? 'ON' : 'OFF'}`;
+      b.className = state.autoTheater ? 'px-2 py-1 rounded-lg bg-rose-950/90 border border-rose-500/60 text-[10px] font-black text-rose-200 shadow' : 'px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-400 shadow';
+    }
+
+    function rtsMainLoop(now) {
+      const rawDt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state && state.started && !state.gameOver) {
+        const dt = state.paused ? 0 : rawDt * state.speed;
+        if (dt > 0) {
+          const dHours = dt * 4;
+          state.simHours += dHours;
+          updateClockUI();
+
+          state.incomeTimer += dt;
+          const ib = document.getElementById('income-bar');
+          if (ib) ib.style.width = `${Math.min(100, (state.incomeTimer / 5) * 100)}%`;
+          if (state.incomeTimer >= 5) { state.incomeTimer = 0; processRTSIncomeTick(); }
+
+          // Periodic USA & EU Aid Timers (48h cycle)
+          const p = state.nations[state.player];
+          if (state.usaPartner && p.usHostility < 55) {
+            state.usaAidTimer += dHours;
+            if (state.usaAidTimer >= 48) { state.usaAidTimer = 0; deliverPeriodicUSAAid(); }
+          }
+          if (state.euPartner && p.usHostility < 55) {
+            state.euAidTimer += dHours;
+            if (state.euAidTimer >= 48) { state.euAidTimer = 0; deliverPeriodicEUAid(); }
+          }
+          updateExternalTimersUI();
+
+          state.aiTimer += dt;
+          if (state.aiTimer >= 4.2) { state.aiTimer = 0; processAIRealTime(); }
+
+          updateMovingUnits(dt);
+          checkTimedEvents();
+        }
+        renderMapFXCanvas(rawDt);
+      }
+      rtsRaf = requestAnimationFrame(rtsMainLoop);
+    }
+
+    function updateClockUI() {
+      const base = new Date(Date.UTC(2022, 1, 24, 4, 0, 0));
+      base.setUTCHours(base.getUTCHours() + Math.floor(state.simHours));
+      const y = base.getUTCFullYear(), m = String(base.getUTCMonth()+1).padStart(2,'0'), d = String(base.getUTCDate()).padStart(2,'0'), h = String(base.getUTCHours()).padStart(2,'0');
+      document.getElementById('hud-clock').textContent = `${y}/${m}/${d} ${h}:00`;
+    }
+
+    function processRTSIncomeTick() {
+      Object.values(state.nations).forEach(n => {
+        const myCities = state.cities.filter(c => c.owner === n.id);
+        const econSum = myCities.reduce((s, c) => s + c.econ * 6, 0);
+        n.money += econSum;
+        n.supply = Math.min(100, n.supply + 1);
+        if (Math.random() < 0.35) n.diplo = Math.min(10, n.diplo + 1);
+        if (Math.random() < 0.35) n.intel = Math.min(10, n.intel + 1);
+      });
+      renderHUD();
+    }
+
+    function updateExternalTimersUI() {
+      const p = state.nations[state.player];
+      const uBar = document.getElementById('usa-aid-bar'), uCd = document.getElementById('usa-aid-countdown');
+      const eBar = document.getElementById('eu-aid-bar'), eCd = document.getElementById('eu-aid-countdown');
+      if (uBar && uCd) {
+        if (state.usaPartner && p.usHostility < 55) {
+          uBar.style.width = `${Math.min(100, (state.usaAidTimer / 48) * 100)}%`;
+          uCd.textContent = `${Math.max(1, Math.ceil(48 - state.usaAidTimer))}h`;
+        } else { uBar.style.width = '0%'; uCd.textContent = p.usHostility >= 55 ? '敵對過高鎖定' : '未加入'; }
+      }
+      if (eBar && eCd) {
+        if (state.euPartner && p.usHostility < 55) {
+          eBar.style.width = `${Math.min(100, (state.euAidTimer / 48) * 100)}%`;
+          eCd.textContent = `${Math.max(1, Math.ceil(48 - state.euAidTimer))}h`;
+        } else { eBar.style.width = '0%'; eCd.textContent = p.usHostility >= 55 ? '敵對過高鎖定' : '未加入'; }
+      }
+    }
+
+    // USA Periodic Aid: Money + Basic Military Units (STRICTLY NO CARRIER & NO NUKES)
+    function deliverPeriodicUSAAid() {
+      const p = state.nations[state.player], cap = getCap();
+      const port = state.cities.find(c => c.owner === state.player && c.isPort);
+      const moneyGain = 160 + Math.floor(Math.random() * 100);
+      p.money += moneyGain;
+      const aAdd = 6 + Math.floor(Math.random() * 5), arAdd = 2 + Math.floor(Math.random() * 3), airAdd = 3 + Math.floor(Math.random() * 3), drAdd = 4 + Math.floor(Math.random() * 4);
+      const navAdd = port ? (2 + Math.floor(Math.random() * 3)) : 0;
+      if (cap) { cap.army += aAdd; cap.artillery += arAdd; cap.air += airAdd; cap.drone += drAdd; }
+      if (port && navAdd > 0) port.navy += navAdd;
+      const msg = `🇺🇸 美國定期援助抵達：+$${moneyGain}，陸+${aAdd} 砲+${arAdd} 空+${airAdd} 機+${drAdd}${navAdd?` 海+${navAdd}`:''}（不含航母與核彈）`;
+      addPublicFeed('🇺🇸 美援抵達', 'text-sky-300', msg);
+      spawnFloatingDeltas([{ label:'🇺🇸美援資金', val:moneyGain }]);
+      showToast(msg); renderAll();
+    }
+
+    // EU Periodic Aid: ONLY MONEY (Strictly NO Military Units)
+    function deliverPeriodicEUAid() {
+      const p = state.nations[state.player];
+      const moneyGain = 200 + Math.floor(Math.random() * 120);
+      p.money += moneyGain;
+      const msg = `🇪🇺 歐盟定期財政撥款抵達：+$${moneyGain}（僅限經濟資金，不含軍備）`;
+      addPublicFeed('🇪🇺 歐盟撥款', 'text-indigo-300', msg);
+      spawnFloatingDeltas([{ label:'🇪🇺歐盟撥款', val:moneyGain }]);
+      showToast(msg); renderAll();
+    }
+
+    function processAIRealTime() {
+      state.aiIntents = [];
+      Object.values(state.nations).forEach(n => {
+        if (n.id === state.player) return;
+        const myCities = state.cities.filter(c => c.owner === n.id);
+        if (myCities.length === 0) return;
+
+        // AI Recruit
+        if (n.money >= 35) {
+          const c = myCities[Math.floor(Math.random() * myCities.length)];
+          n.money -= 25; c.army += 5; c.artillery += 1; c.drone += 2;
+          if (c.isPort && Math.random() < 0.4) c.navy += 2;
+        }
+
+        // AI Attack if at war
+        for (const from of myCities) {
+          const nbs = [...getConnections(from.id, LAND_ROUTES), ...(from.isPort ? getConnections(from.id, SEA_ROUTES) : [])];
+          const enemies = nbs.filter(t => t.owner !== n.id && getRelation(n.id, t.owner) === 'war');
+          if (enemies.length > 0 && from.army >= 12) {
+            const target = enemies[Math.floor(Math.random() * enemies.length)];
+            state.aiIntents.push({ owner: n.id, fromId: from.id, toId: target.id });
+            if (Math.random() < 0.28) {
+              const units = { army: Math.floor(from.army * 0.45), artillery: Math.floor(from.artillery * 0.4), navy: (from.isPort && target.isPort) ? Math.floor(from.navy * 0.4) : 0, carrier: 0, air: Math.floor(from.air * 0.4), drone: Math.floor(from.drone * 0.4) };
+              COMBAT_BRANCHES.forEach(k => from[k] -= units[k]);
+              spawnMovingUnit({ owner: n.id, from, to: target, type: units.navy > 0 && units.army === 0 ? 'navy' : 'army', mode: 'attack', units });
+            }
+            break;
+          }
+        }
+      });
+      renderMap();
+    }
+
+    function spawnMovingUnit({ owner, from, to, type, mode, units }) {
+      const dist = Math.hypot(to.x - from.x, to.y - from.y);
+      const speedMap = { army: 42, artillery: 120, navy: 48, carrier: 46, air: 105, drone: 92, nuke: 145 };
+      const dur = Math.max(1.2, dist / (speedMap[type] || 55));
+      state.movingUnits.push({ owner, fromId: from.id, toId: to.id, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, type, mode, units, progress: 0, dur });
+    }
+
+    function updateMovingUnits(dt) {
+      for (let i = state.movingUnits.length - 1; i >= 0; i--) {
+        const u = state.movingUnits[i];
+        u.progress += dt / u.dur;
+        if (u.progress >= 1) {
+          state.movingUnits.splice(i, 1);
+          resolveUnitArrival(u);
+        }
+      }
+    }
+
+    function resolveUnitArrival(u) {
+      const to = state.cities.find(c => c.id === u.toId);
+      if (!to) return;
+
+      // Deploy / Ally Reinforce / Allied Garrison
+      if (u.mode === 'deploy' || u.mode === 'ally_reinforce' || u.mode === 'garrison' || to.owner === u.owner) {
+        const tot = COMBAT_BRANCHES.reduce((s, k) => s + (u.units[k] || 0), 0);
+        COMBAT_BRANCHES.forEach(k => { to[k] += (u.units[k] || 0); });
+        if (u.mode === 'garrison') { to.alliedGarrison = (to.alliedGarrison || 0) + tot; to.garrisonNation = u.owner; }
+        addMapEffect(to.x, to.y, 'emp', '#10b981', 1.1);
+        if (u.mode === 'ally_reinforce') showToast(`🤝 同盟援軍 (${tot} 單位) 已抵達我方【${to.name}】！`);
+        else if (u.mode === 'garrison') showToast(`🛡️ 我方協防部隊 (${tot} 單位) 已進駐盟友【${to.name}】！`);
+        else if (u.owner === state.player) showToast(`🚚 增援部隊已抵達【${to.name}】！`);
+        renderAll();
+        return;
+      }
+
+      // Tactical Nuke Arrival
+      if (u.mode === 'nuke') {
+        playSFX('nuke');
+        addMapEffect(to.x, to.y, 'nuke', '#bef264', 1.6);
+        COMBAT_BRANCHES.forEach(k => { to[k] = Math.floor(to[k] * 0.2); });
+        to.rad = 1; to.fort = Math.max(1, to.fort - 2);
+        addPublicFeed('☢️ 核打擊警報', 'text-lime-300', `${state.nations[u.owner].name} 對【${to.name}】發動戰術核打擊！守軍重創 80%！`);
+        showToast(`☢️ 戰術核彈命中【${to.name}】，守軍遭到毀滅性打擊！`);
+        renderAll();
+        return;
+      }
+
+      // Long-Range Artillery / Air / Drone Strike
+      if (u.mode === 'strike') {
+        playSFX('cannon');
+        addMapEffect(to.x, to.y, 'boom', '#f59e0b', 1.3);
+        const defSnap = {}; COMBAT_BRANCHES.forEach(k => defSnap[k] = to[k]);
+        const atkPow = calcForcePower(u.owner, u.units);
+        const defPow = Math.max(10, calcForcePower(to.owner, defSnap));
+        const dmgRatio = Math.min(0.65, 0.22 + (atkPow / (defPow * 1.8)));
+        COMBAT_BRANCHES.forEach(k => { to[k] = Math.max(0, Math.floor(to[k] * (1 - dmgRatio))); });
+
+        // Return surviving air/artillery to origin
+        const from = state.cities.find(c => c.id === u.fromId);
+        if (from && from.owner === u.owner) {
+          COMBAT_BRANCHES.forEach(k => { from[k] += Math.floor((u.units[k] || 0) * 0.85); });
+        }
+
+        const isPlayerInvolved = (u.owner === state.player || to.owner === state.player);
+        if (isPlayerInvolved && state.autoTheater) {
+          openBattleTheater({
+            atkNation: u.owner, defNation: to.owner, city: to,
+            atkUnits: u.units, defUnits: defSnap,
+            atkLossRatio: 0.15, defLossRatio: dmgRatio,
+            summary: `🎯 遠程砲擊／空襲【${to.name}】完成！`,
+            details: `重創守軍約 ${Math.round(dmgRatio*100)}%，我方遠程部隊已安全返航。`
+          });
+        } else if (isPlayerInvolved) {
+          showToast(`🎯 遠程打擊【${to.name}】造成守軍 ${Math.round(dmgRatio*100)}% 戰損！`);
+        }
+        renderAll();
+        return;
+      }
+
+      // Full Combined-Arms Combat
+      playSFX('cannon');
+      addMapEffect(to.x, to.y, 'boom', '#ef4444', 1.4);
+      const defSnap = {}; COMBAT_BRANCHES.forEach(k => defSnap[k] = to[k]);
+      let atkPow = calcForcePower(u.owner, u.units);
+      let defPow = calcForcePower(to.owner, defSnap) * (1 + to.fort * 0.16);
+      const isNavalBattle = getTotalNavalUnits(u.units) > 0 || (to.isPort && getTotalNavalUnits(defSnap) > 0);
+      if (to.owner === 'taiwan' && isNavalBattle) defPow *= 1.45; // Taiwan Strait Defense Bonus
+
+      // Carrier / Navy Port-Raid Only Rule (Cannot capture without Army!)
+      const isPortRaidOnly = (u.units.army || 0) === 0;
+      const ratio = atkPow / Math.max(8, defPow);
+      const wonCombat = ratio >= 1.02;
+      const captured = wonCombat && !isPortRaidOnly;
+      const atkLossRatio = wonCombat ? Math.min(0.42, 0.18 / ratio) : 0.65;
+      const defLossRatio = wonCombat ? (isPortRaidOnly ? 0.78 : 0.88) : Math.min(0.55, 0.35 * ratio);
+
+      let summary = captured ? `🏆 ${state.nations[u.owner].name} 攻克【${to.name}】！據點易幟！` : `💥 進攻【${to.name}】遭到守軍擊退！`;
+      let details = captured ? `聯合作戰突破防線，成功升起${state.nations[u.owner].name}國旗！` : `守軍憑藉工事${to.owner==='taiwan'&&isNavalBattle?'與台海天險':''}成功守住據點！`;
+      if (isPortRaidOnly && wonCombat) {
+        summary = `🛳️ 海空艦隊重創【${to.name}】守軍！(未登陸)`;
+        details = `因航空母艦／海軍無法單獨登陸，已重創敵港 78% 守軍並返航；欲佔領港口請搭配陸軍同行！`;
+      }
+
+      if (captured) {
+        to.owner = u.owner; to.alliedGarrison = 0; to.garrisonNation = null;
+        COMBAT_BRANCHES.forEach(k => { to[k] = Math.max(0, Math.floor((u.units[k] || 0) * (1 - atkLossRatio))); });
+        addPublicFeed('🚩 據點易幟', 'text-amber-300', `${state.nations[u.owner].name} 佔領了【${to.name}】！`);
+      } else {
+        COMBAT_BRANCHES.forEach(k => { to[k] = Math.max(0, Math.floor(to[k] * (1 - defLossRatio))); });
+        // Return surviving naval/air raid forces to origin port
+        const from = state.cities.find(c => c.id === u.fromId);
+        if (isPortRaidOnly && from && from.owner === u.owner) {
+          COMBAT_BRANCHES.forEach(k => { from[k] += Math.floor((u.units[k] || 0) * (1 - atkLossRatio)); });
+        }
+      }
+
+      const isPlayerInvolved = (u.owner === state.player || to.owner === state.player || defSnap && state.selectedCityId === to.id);
+      if ((u.owner === state.player || to.owner === state.player) && state.autoTheater) {
+        openBattleTheater({ atkNation: u.owner, defNation: captured ? (defSnap.owner || to.origOwner) : to.owner, city: to, atkUnits: u.units, defUnits: defSnap, atkLossRatio, defLossRatio, summary, details });
+      } else if (u.owner === state.player || to.owner === state.player) {
+        showToast(summary);
+      }
+      renderAll();
+    }
+
+    function calcForcePower(cid, units) {
+      const mult = cid === state.player ? state.tech : { army:1, artillery:1, navy:1, carrier:1, air:1, drone:1 };
+      return COMBAT_BRANCHES.reduce((sum, k) => sum + (units[k] || 0) * BRANCH_META[k].power * (1 + ((mult[k] || 1) - 1) * 0.2), 0);
+    }
+
+    /* =========================================================================
+       9. CLASSIC ADVANCED DAISENRYAKU HIGH-DPI BATTLE THEATER
+       ========================================================================= */
+    let btState = null, btRaf = null;
+
+    // Exact N if total < 10; proportional Largest Remainder allocation capped at 10
+    function allocateBattleSlots(units) {
+      const entries = COMBAT_BRANCHES.map(k => ({ k, n: Math.max(0, Math.floor(units[k] || 0)) })).filter(e => e.n > 0);
+      const total = entries.reduce((s, e) => s + e.n, 0);
+      if (total === 0) return [];
+      if (total <= 10) {
+        const slots = [];
+        entries.forEach(e => { for (let i = 0; i < e.n; i++) slots.push(e.k); });
+        return slots;
+      }
+      const alloc = entries.map(e => ({ k: e.k, exact: (e.n / total) * 10, count: 1 }));
+      let rem = 10 - alloc.length;
+      alloc.forEach(a => { const add = Math.max(0, Math.floor(a.exact) - 1); a.count += add; rem -= add; a.frac = a.exact - Math.floor(a.exact); });
+      alloc.sort((a, b) => b.frac - a.frac);
+      for (let i = 0; i < rem; i++) alloc[i % alloc.length].count++;
+      const slots = [];
+      alloc.forEach(a => { for (let i = 0; i < a.count; i++) slots.push(a.k); });
+      return slots.slice(0, 10);
+    }
+
+    function openBattleTheater(cfg) {
+      state.paused = true;
+      document.getElementById('btn-pause').textContent = '▶';
+      const atkN = state.nations[cfg.atkNation], defN = state.nations[cfg.defNation] || state.nations[cfg.city.origOwner];
+      const atkSlots = allocateBattleSlots(cfg.atkUnits);
+      const defSlots = allocateBattleSlots(cfg.defUnits);
+
+      document.getElementById('bt-header-title').innerHTML = `${renderFlagSvg(atkN.id, 22, 15)} <span>${atkN.name}</span> <span class="text-amber-400">⚔️</span> ${renderFlagSvg(defN.id, 22, 15)} <span>${cfg.city.name}</span>`;
+
+      const fmtComp = (n, u) => COMBAT_BRANCHES.filter(k => (u[k] || 0) > 0).map(k => `${n.units[k]}×${u[k]}`).join('、') || '輕裝守軍';
+      document.getElementById('bt-comp-bar').innerHTML = `
+        <div class="text-emerald-300 truncate"><b>攻方：</b>${fmtComp(atkN, cfg.atkUnits)}</div>
+        <div class="text-rose-300 truncate"><b>守方：</b>${fmtComp(defN, cfg.defUnits)}</div>
+      `;
+
+      document.getElementById('bt-atk-name').textContent = atkN.name;
+      document.getElementById('bt-def-name').textContent = defN.name;
+      document.getElementById('bt-result-banner').classList.add('hidden');
+      document.getElementById('bt-footer').classList.add('hidden');
+
+      const atkPow = Math.round(calcForcePower(cfg.atkNation, cfg.atkUnits));
+      const defPow = Math.round(calcForcePower(defN.id, cfg.defUnits));
+      document.getElementById('bt-s-atk-a').textContent = Math.min(99, 40 + Math.floor(atkPow / 3));
+      document.getElementById('bt-s-atk-d').textContent = Math.min(99, 35 + Math.floor(defPow / 3));
+      document.getElementById('bt-s-def-a').textContent = Math.min(99, 35 + Math.floor(atkPow / 4));
+      document.getElementById('bt-s-def-d').textContent = Math.min(99, 42 + cfg.city.fort * 8);
+      document.getElementById('bt-s-tot-a').textContent = Math.min(99, 50 + Math.floor(atkPow / 2.5));
+      document.getElementById('bt-s-tot-d').textContent = Math.min(99, 48 + Math.floor(defPow / 2.5));
+
+      btState = {
+        ...cfg, atkN, defN, speed: 1, t: 0, maxT: 4.2, done: false, shake: 0,
+        atkList: atkSlots.map((k, i) => ({ type: k, alive: true, x: 0.10 + (i % 2) * 0.11, y: 0.36 + Math.floor(i / 2) * 0.12 })),
+        defList: defSlots.map((k, i) => ({ type: k, alive: true, x: 0.88 - (i % 2) * 0.11, y: 0.36 + Math.floor(i / 2) * 0.12 })),
+        atkTargetAlive: Math.max(0, Math.round(atkSlots.length * (1 - cfg.atkLossRatio))),
+        defTargetAlive: Math.max(0, Math.round(defSlots.length * (1 - cfg.defLossRatio))),
+        projectiles: [], booms: [], flares: []
+      };
+
+      updateBattleBars();
+      openModal('battle-modal');
+      if (btRaf) cancelAnimationFrame(btRaf);
+      btLast = performance.now();
+      btRaf = requestAnimationFrame(battleLoop);
+    }
+
+    function updateBattleBars() {
+      const aAlive = btState.atkList.filter(u => u.alive).length, aTot = Math.max(1, btState.atkList.length);
+      const dAlive = btState.defList.filter(u => u.alive).length, dTot = Math.max(1, btState.defList.length);
+      document.getElementById('bt-atk-cnt').textContent = aAlive;
+      document.getElementById('bt-def-cnt').textContent = dAlive;
+      document.getElementById('bt-atk-bars').innerHTML = Array.from({ length: aTot }, (_, i) => `<div class="flex-1 rounded-[1px] ${i < aAlive ? 'bg-emerald-400' : 'bg-slate-800'}"></div>`).join('');
+      document.getElementById('bt-def-bars').innerHTML = Array.from({ length: dTot }, (_, i) => `<div class="flex-1 rounded-[1px] ${i < dAlive ? 'bg-rose-500' : 'bg-slate-800'}"></div>`).join('');
+    }
+
+    let btLast = 0;
+    function battleLoop(now) {
+      if (!btState) return;
+      const dt = Math.min(0.05, (now - btLast) / 1000) * btState.speed;
+      btLast = now;
+      btState.t += dt;
+
+      // Spawn projectiles & flares
+      if (!btState.done && Math.random() < 0.45 * btState.speed) {
+        const fromAtk = Math.random() < 0.55;
+        const pool = (fromAtk ? btState.atkList : btState.defList).filter(u => u.alive);
+        const targets = (fromAtk ? btState.defList : btState.atkList).filter(u => u.alive);
+        if (pool.length && targets.length) {
+          const s = pool[Math.floor(Math.random() * pool.length)];
+          const tg = targets[Math.floor(Math.random() * targets.length)];
+          btState.projectiles.push({ x: s.x, y: s.y, tx: tg.x, ty: tg.y, p: 0, isMissile: s.type === 'air' || s.type === 'artillery' || s.type === 'carrier', color: fromAtk ? '#fde047' : '#fb7185' });
+          if (Math.random() < 0.35) playSFX(s.type === 'artillery' ? 'cannon' : 'mg');
+          if (s.type === 'air' && Math.random() < 0.4) btState.flares.push({ x: s.x, y: s.y, vx: fromAtk ? -0.05 : 0.05, vy: 0.08, t: 0 });
+        }
+      }
+
+      // Kill units progressively
+      const prog = Math.min(1, btState.t / (btState.maxT * 0.85));
+      const desiredAtk = Math.round(btState.atkList.length - (btState.atkList.length - btState.atkTargetAlive) * prog);
+      const desiredDef = Math.round(btState.defList.length - (btState.defList.length - btState.defTargetAlive) * prog);
+      while (btState.atkList.filter(u => u.alive).length > desiredAtk) {
+        const u = btState.atkList.find(x => x.alive); if (u) { u.alive = false; btState.booms.push({ x: u.x, y: u.y, t: 0 }); btState.shake = 5; updateBattleBars(); }
+      }
+      while (btState.defList.filter(u => u.alive).length > desiredDef) {
+        const u = btState.defList.find(x => x.alive); if (u) { u.alive = false; btState.booms.push({ x: u.x, y: u.y, t: 0 }); btState.shake = 6; updateBattleBars(); }
+      }
+
+      drawBattleCanvas(dt);
+
+      if (btState.t >= btState.maxT && !btState.done) finishBattleTheater();
+      if (!btState.done || btState.booms.length > 0) btRaf = requestAnimationFrame(battleLoop);
+    }
+
+    function drawBattleCanvas(dt) {
+      const c = document.getElementById('battle-canvas');
+      if (!c) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = c.clientWidth * dpr, h = c.clientHeight * dpr;
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const ctx = c.getContext('2d');
+
+      ctx.save();
+      if (btState.shake > 0.2) {
+        ctx.translate((Math.random()-0.5)*btState.shake*dpr, (Math.random()-0.5)*btState.shake*dpr);
+        btState.shake *= 0.88;
+      }
+
+      // Sky & Horizon Battlefield Background
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+      sky.addColorStop(0, '#0c2342'); sky.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.52);
+
+      // Ground / Sea split
+      const isSea = btState.city.isPort && (getTotalNavalUnits(btState.atkUnits) > 0 || getTotalNavalUnits(btState.defUnits) > 0);
+      const grd = ctx.createLinearGradient(0, h * 0.52, 0, h);
+      if (isSea) { grd.addColorStop(0, '#0369a1'); grd.addColorStop(1, '#082f49'); }
+      else { grd.addColorStop(0, '#365314'); grd.addColorStop(1, '#1e293b'); }
+      ctx.fillStyle = grd; ctx.fillRect(0, h * 0.52, w, h * 0.48);
+
+      // Tactical Center Road / Coastline Divider
+      ctx.fillStyle = isSea ? 'rgba(186,230,253,0.18)' : 'rgba(148,163,184,0.22)';
+      ctx.fillRect(w * 0.47, h * 0.52, w * 0.06, h * 0.48);
+
+      // Draw Realistic Units
+      const drawUnit = (u, isLeft, col) => {
+        if (!u.alive) return;
+        const ux = u.x * w, uy = (u.type === 'air' || u.type === 'drone' ? u.y * 0.65 : 0.42 + u.y * 0.55) * h;
+        const dir = isLeft ? 1 : -1;
+        const s = Math.min(w, h) * 0.055;
+        ctx.save(); ctx.translate(ux, uy); ctx.scale(dir, 1);
+
+        if (u.type === 'air' || u.type === 'drone') {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(s*1.2, 0); ctx.lineTo(-s*0.9, -s*0.55); ctx.lineTo(-s*0.5, 0); ctx.lineTo(-s*0.9, s*0.55); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(s*0.1, -s*0.14, s*0.45, s*0.2);
+          ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(-s*0.9, 0, s*0.22, 0, Math.PI*2); ctx.fill();
+        } else if (u.type === 'carrier') {
+          ctx.fillStyle = '#334155'; ctx.fillRect(-s*1.6, -s*0.2, s*3.2, s*0.55);
+          ctx.fillStyle = col; ctx.fillRect(-s*1.5, -s*0.32, s*3.0, s*0.16);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s*0.4, -s*0.65, s*0.5, s*0.35);
+        } else if (u.type === 'navy') {
+          ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.moveTo(s*1.4, 0); ctx.lineTo(s*0.9, s*0.35); ctx.lineTo(-s*1.2, s*0.35); ctx.lineTo(-s*1.2, -s*0.1); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = col; ctx.fillRect(-s*0.5, -s*0.45, s*0.7, s*0.35);
+        } else if (u.type === 'artillery') {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(-s*0.8, s*0.15, s*1.6, s*0.32);
+          ctx.fillStyle = col; ctx.fillRect(-s*0.7, -s*0.2, s*1.3, s*0.4);
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = s*0.16; ctx.beginPath(); ctx.moveTo(0, -s*0.15); ctx.lineTo(s*1.1, -s*0.75); ctx.stroke();
+        } else {
+          // Main Battle Tank
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-s*0.85, s*0.16, s*1.7, s*0.34);
+          ctx.fillStyle = col; ctx.fillRect(-s*0.8, -s*0.12, s*1.55, s*0.32);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-s*0.35, -s*0.38, s*0.75, s*0.28);
+          ctx.fillRect(s*0.35, -s*0.28, s*0.95, s*0.12);
+        }
+        ctx.restore();
+      };
+
+      btState.atkList.forEach(u => drawUnit(u, true, btState.atkN.color));
+      btState.defList.forEach(u => drawUnit(u, false, btState.defN.color));
+
+      // Projectiles
+      for (let i = btState.projectiles.length - 1; i >= 0; i--) {
+        const pr = btState.projectiles[i];
+        pr.p += dt * 2.4;
+        if (pr.p >= 1) { btState.booms.push({ x: pr.tx, y: pr.ty, t: 0, small: true }); btState.projectiles.splice(i, 1); continue; }
+        const px = (pr.x + (pr.tx - pr.x) * pr.p) * w;
+        const py = (0.42 + (pr.y + (pr.ty - pr.y) * pr.p) * 0.55 - (pr.isMissile ? Math.sin(pr.p * Math.PI) * 0.22 : 0)) * h;
+        ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(px, py, pr.isMissile ? 3.5*dpr : 2*dpr, 0, Math.PI*2); ctx.fill();
+      }
+
+      // Flares
+      for (let i = btState.flares.length - 1; i >= 0; i--) {
+        const f = btState.flares[i]; f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.t > 0.7) { btState.flares.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(254,240,138,${1 - f.t/0.7})`;
+        ctx.beginPath(); ctx.arc(f.x * w, f.y * 0.65 * h, 3 * dpr, 0, Math.PI*2); ctx.fill();
+      }
+
+      // Explosions
+      for (let i = btState.booms.length - 1; i >= 0; i--) {
+        const b = btState.booms[i]; b.t += dt;
+        if (b.t > 0.55) { btState.booms.splice(i, 1); continue; }
+        const p = b.t / 0.55;
+        const bx = b.x * w, by = (0.42 + b.y * 0.55) * h;
+        const r = (b.small ? 14 : 28) * (0.4 + p) * dpr;
+        ctx.save(); ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = p < 0.4 ? '#fef08a' : '#f97316';
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function toggleBattleSpeed() {
+      if (!btState) return;
+      btState.speed = btState.speed === 1 ? 2 : 1;
+      document.getElementById('btn-bt-speed').textContent = btState.speed === 2 ? '⏩ 1x' : '⏩ 2x';
+    }
+    function skipBattleTheater() { if (btState) { btState.t = btState.maxT; finishBattleTheater(); } }
+    function finishBattleTheater() {
+      btState.done = true;
+      document.getElementById('bt-res-title').textContent = btState.summary;
+      document.getElementById('bt-res-desc').textContent = btState.details;
+      document.getElementById('bt-result-banner').classList.remove('hidden');
+      document.getElementById('bt-footer').classList.remove('hidden');
+    }
+    function closeBattleTheater() {
+      if (btRaf) cancelAnimationFrame(btRaf);
+      btState = null;
+      closeModal('battle-modal');
+      state.paused = false;
+      document.getElementById('btn-pause').textContent = '⏸';
+    }
+
+    /* =========================================================================
+       10. STRONGHOLD SELECTION, RECRUITMENT & DISPATCH SYSTEM
+       ========================================================================= */
+    let dispatchMode = null, dispatchFromId = null, dispatchTargets = {}, dispatchState = {};
+
+    function onCityClick(cityId) {
+      playSFX('click');
+      if (dispatchMode && dispatchTargets[cityId]) {
+        openDispatchModal(cityId);
+        return;
+      }
+      cancelDispatchMode();
+      state.selectedCityId = cityId;
+      renderAll();
+      if (currentDeviceMode === 'mobile') setMobileTab('city');
+    }
+
+    function startDispatchMode(mode) {
+      const from = state.cities.find(c => c.id === state.selectedCityId);
+      if (!from || from.owner !== state.player) return;
+      dispatchMode = mode; dispatchFromId = from.id; dispatchTargets = {};
+
+      if (mode === 'deploy') {
+        state.cities.filter(c => c.owner === state.player && c.id !== from.id).forEach(t => {
+          const isLand = getConnections(from.id, LAND_ROUTES).some(x => x.id === t.id);
+          const isSea = from.isPort && t.isPort && getConnections(from.id, SEA_ROUTES).some(x => x.id === t.id);
+          dispatchTargets[t.id] = { land: isLand, sea: isSea, air: true, isPort: t.isPort };
+        });
+      } else if (mode === 'attack') {
+        getConnections(from.id, LAND_ROUTES).filter(t => t.owner !== state.player && getRelation(state.player, t.owner) === 'war')
+          .forEach(t => { dispatchTargets[t.id] = { land: true, sea: (from.isPort && t.isPort), air: true, isPort: t.isPort }; });
+        if (from.isPort) {
+          getConnections(from.id, SEA_ROUTES).filter(t => t.owner !== state.player && getRelation(state.player, t.owner) === 'war')
+            .forEach(t => {
+              dispatchTargets[t.id] = dispatchTargets[t.id] || { land: false, sea: true, air: true, isPort: t.isPort };
+              dispatchTargets[t.id].sea = true;
+            });
+        }
+      } else if (mode === 'strike') {
+        state.cities.filter(t => t.owner !== state.player && getRelation(state.player, t.owner) === 'war').forEach(t => {
+          const d = Math.hypot(t.x - from.x, t.y - from.y);
+          if (d <= 360) dispatchTargets[t.id] = { land: false, sea: false, air: true, artyInRange: d <= 210, isPort: t.isPort };
+        });
+      }
+
+      if (Object.keys(dispatchTargets).length === 0) {
+        cancelDispatchMode();
+        return showToast(mode === 'deploy' ? '沒有其他可調動的我方據點！' : '射程或鄰近路線內沒有交戰中的敵方據點（請先於外交宣戰）！');
+      }
+      document.getElementById('dispatch-banner').classList.remove('hidden');
+      document.getElementById('dispatch-banner-text').textContent = mode === 'deploy' ? '🚚 請點選地圖高亮的我方據點進行調動' : (mode === 'strike' ? '🎯 請點選敵方據點發動砲擊／空襲' : '⚔️ 請點選地圖高亮的敵方據點出兵');
+      if (currentDeviceMode === 'mobile') setMobileTab('map');
+      renderMap();
+    }
+
+    function cancelDispatchMode() {
+      dispatchMode = null; dispatchFromId = null; dispatchTargets = {};
+      document.getElementById('dispatch-banner').classList.add('hidden');
+      renderMap();
+    }
+
+    function openDispatchModal(toId) {
+      const from = state.cities.find(c => c.id === dispatchFromId), to = state.cities.find(c => c.id === toId);
+      const r = dispatchTargets[toId];
+      dispatchState = { mode: dispatchMode, fromId: from.id, toId: to.id, r, army: 0, artillery: 0, navy: 0, carrier: 0, air: 0, drone: 0 };
+      document.getElementById('dp-title').textContent = `${dispatchMode==='deploy'?'🚚 調動軍隊':dispatchMode==='strike'?'🎯 遠程砲擊/空襲':'⚔️ 聯合作戰出兵'}：${from.name} → ${to.name}`;
+      document.getElementById('dp-route-info').textContent = `通道：${r.land?'🛣️ 陸路 ':''}${r.sea?'⚓ 港口海運 ':''}${r.air?'✈️ 空域 ':''}${r.artyInRange?'💥 砲兵射程內':''}`;
+      setDispatchRatio(0.6);
+      openModal('modal-dispatch');
+    }
+
+    function setDispatchRatio(ratio) {
+      const from = state.cities.find(c => c.id === dispatchState.fromId), r = dispatchState.r;
+      const allow = {
+        army: r.land || r.sea,
+        artillery: r.land || r.artyInRange,
+        navy: r.sea,
+        carrier: r.sea && r.isPort,
+        air: r.air,
+        drone: r.land || r.air
+      };
+      COMBAT_BRANCHES.forEach(k => {
+        dispatchState[k] = allow[k] ? Math.floor(from[k] * ratio) : 0;
+      });
+      renderDispatchSliders();
+    }
+
+    function renderDispatchSliders() {
+      const from = state.cities.find(c => c.id === dispatchState.fromId), r = dispatchState.r;
+      const warnEl = document.getElementById('dp-carrier-warn');
+      warnEl.classList.toggle('hidden', !(dispatchState.mode === 'attack' && getTotalNavalUnits(dispatchState) > 0 && dispatchState.army === 0));
+
+      const items = [
+        { k:'army', label:'🪖 陸軍戰車', ok: r.land || r.sea, cls:'text-emerald-400' },
+        { k:'artillery', label:'💥 遠程砲兵', ok: r.land || r.artyInRange, cls:'text-orange-400' },
+        { k:'navy', label:'⚓ 海軍戰艦', ok: r.sea, cls:'text-cyan-400' },
+        { k:'carrier', label:'🛳️ 航空母艦 (海軍·港口戰)', ok: r.sea && r.isPort, cls:'text-sky-300' },
+        { k:'air', label:'✈️ 空軍戰機', ok: r.air, cls:'text-indigo-400' },
+        { k:'drone', label:'🛸 無人機', ok: r.land || r.air, cls:'text-fuchsia-400' }
+      ];
+      document.getElementById('dp-sliders').innerHTML = items.map(b => `
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 ${b.ok ? '' : 'opacity-40'}">
+          <div class="flex justify-between font-bold mb-1"><span class="${b.cls}">${b.label}</span><span>${dispatchState[b.k]} / ${from[b.k]}</span></div>
+          <input type="range" min="0" max="${b.ok ? from[b.k] : 0}" value="${dispatchState[b.k]}" ${b.ok ? '' : 'disabled'}
+            oninput="dispatchState['${b.k}']=Number(this.value); renderDispatchSliders();" class="w-full accent-sky-500"/>
+        </div>
+      `).join('');
+    }
+
+    function confirmDispatch() {
+      const from = state.cities.find(c => c.id === dispatchState.fromId), to = state.cities.find(c => c.id === dispatchState.toId);
+      const units = {}; let tot = 0;
+      COMBAT_BRANCHES.forEach(k => { units[k] = dispatchState[k] || 0; tot += units[k]; });
+      if (tot <= 0) return showToast('請至少派出 1 個戰鬥單位！');
+      COMBAT_BRANCHES.forEach(k => { from[k] -= units[k]; });
+
+      let mainType = 'army';
+      if (units.carrier > 0) mainType = 'carrier';
+      else if (units.navy > 0 && units.army === 0) mainType = 'navy';
+      else if (dispatchState.mode === 'strike') mainType = units.artillery > 0 ? 'artillery' : (units.air > 0 ? 'air' : 'drone');
+      else if (units.army === 0 && units.air > 0) mainType = 'air';
+
+      spawnMovingUnit({ owner: state.player, from, to, type: mainType, mode: dispatchState.mode, units });
+      playSFX('click');
+      closeModal('modal-dispatch');
+      cancelDispatchMode();
+      renderAll();
+      showToast(`🚀 部隊 (${tot} 單位) 已自【${from.name}】出發前往【${to.name}】！`);
+    }
+
+    function recruitUnit(branch) {
+      const c = state.cities.find(x => x.id === state.selectedCityId), p = state.nations[state.player];
+      if (!c || c.owner !== state.player) return;
+      if ((branch === 'navy' || branch === 'carrier') && !c.isPort) return showToast('⚓ 海軍與航空母艦只能在港口據點建造！');
+      const m = BRANCH_META[branch];
+      if (p.money < m.cost) return showToast(`資金不足（需 $${m.cost}）！`);
+      p.money -= m.cost; c[branch] += m.qty;
+      playSFX('click'); showToast(`已於【${c.name}】編成 ${m.icon}${m.label} +${m.qty}！`);
+      renderAll();
+    }
+
+    function upgradeCity(type) {
+      const c = state.cities.find(x => x.id === state.selectedCityId), p = state.nations[state.player];
+      if (!c || c.owner !== state.player) return;
+      const cost = type === 'econ' ? 35 : 30;
+      if (p.money < cost) return showToast(`資金不足（需 $${cost}）！`);
+      p.money -= cost;
+      if (type === 'econ') { c.econ = Math.min(8, c.econ + 1); showToast(`📈 【${c.name}】經濟等級提升至 Lv.${c.econ}！`); }
+      else { c.fort = Math.min(8, c.fort + 1); showToast(`🏰 【${c.name}】防禦工事強化至 Lv.${c.fort}！`); }
+      playSFX('click'); renderAll();
+    }
+
+    /* =========================================================================
+       11. DIPLOMACY, NEGOTIATION CHIPS, MULTILATERAL VOTE & BFS ALLY SUPPLY
+       ========================================================================= */
+    function checkAllySupplyRoute(fromCountryId, toCountryId, specificFromCityId = null, specificToCityId = null) {
+      const startCities = specificFromCityId ? state.cities.filter(c => c.id === specificFromCityId) : state.cities.filter(c => c.owner === fromCountryId);
+      const targetSet = new Set(specificToCityId ? [specificToCityId] : state.cities.filter(c => c.owner === toCountryId).map(c => c.id));
+      if (!startCities.length || !targetSet.size) return { connected: false, pathNames: [], viaSea: false };
+
+      const visited = new Set(), queue = [];
+      startCities.forEach(c => { visited.add(c.id); queue.push({ id: c.id, path: [c.name], viaSea: false }); });
+
+      while (queue.length) {
+        const cur = queue.shift();
+        if (targetSet.has(cur.id) && cur.path.length > 1) return { connected: true, pathNames: cur.path, viaSea: cur.viaSea };
+        const cc = state.cities.find(c => c.id === cur.id);
+        if (!cc) continue;
+        const nbs = [
+          ...getConnections(cur.id, LAND_ROUTES).map(nb => ({ nb, sea: false })),
+          ...(cc.isPort ? getConnections(cur.id, SEA_ROUTES).filter(nb => nb.isPort).map(nb => ({ nb, sea: true })) : [])
+        ];
+        for (const { nb, sea } of nbs) {
+          if (visited.has(nb.id)) continue;
+          const ok = nb.owner === fromCountryId || nb.owner === toCountryId || (isAlly(fromCountryId, nb.owner) && getRelation(toCountryId, nb.owner) !== 'war');
+          if (!ok) continue;
+          visited.add(nb.id);
+          queue.push({ id: nb.id, path: [...cur.path, nb.name], viaSea: cur.viaSea || sea });
+        }
+      }
+      return { connected: false, pathNames: [], viaSea: false };
+    }
+
+    function openDiploModal(tab = 'bilateral') { renderDiploModal(tab); openModal('modal-diplo'); }
+
+    function renderDiploModal(tab) {
+      document.getElementById('dtab-bilateral').className = tab === 'bilateral' ? 'flex-1 py-2.5 text-sky-300 border-b-2 border-sky-400' : 'flex-1 py-2.5 text-slate-400';
+      document.getElementById('dtab-alliances').className = tab === 'alliances' ? 'flex-1 py-2.5 text-sky-300 border-b-2 border-sky-400' : 'flex-1 py-2.5 text-slate-400';
+      const body = document.getElementById('diplo-body');
+
+      if (tab === 'bilateral') {
+        body.innerHTML = Object.values(state.nations).filter(n => n.id !== state.player).map(n => {
+          const rel = getRelation(state.player, n.id), allied = isAlly(state.player, n.id);
+          const bi = state.bilateral[n.id] || { rel: 0, hostility: 25 };
+          const hCol = bi.hostility >= 70 ? 'text-rose-400' : (bi.hostility >= 40 ? 'text-amber-300' : 'text-emerald-400');
+          const route = allied ? checkAllySupplyRoute(state.player, n.id) : null;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-900 border ${allied ? 'border-emerald-700/60' : 'border-slate-800'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  ${renderFlagSvg(n.id, 24, 16)}
+                  <span class="font-black text-white text-sm">${n.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded ${rel==='war'?'bg-rose-950 text-rose-300':allied?'bg-emerald-950 text-emerald-300':'bg-slate-800 text-slate-300'}">${rel==='war'?'🔴 交戰中':allied?'🟢 同盟國':'⚪ 中立'}</span>
+                </div>
+                <div class="text-[11px] font-bold">關係 <b class="text-sky-300">${bi.rel>=0?'+':''}${bi.rel}</b> · 敵對 <b class="${hCol}">${bi.hostility}%</b></div>
+              </div>
+              ${allied ? `
+                <div class="text-[10px] px-2 py-1 rounded ${route.connected ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/50' : 'bg-rose-950/70 text-rose-300 border border-rose-700/60'}">
+                  ${route.connected ? `🟢 輸送路線暢通（${route.viaSea?'含海運⚓ ':''}${route.pathNames.slice(0,4).join(' → ')}）` : `🔴 路線遭敵對國切斷（無法輸送資金與部隊）`}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                  <button ${!route.connected?'disabled':''} onclick="requestAllyFunding('${n.id}')" class="py-1 rounded ${route.connected?'bg-amber-800 hover:bg-amber-700 text-white':'bg-slate-800 text-slate-500'} font-bold text-[10px]">💰 請求撥款</button>
+                  <button ${!route.connected?'disabled':''} onclick="openAllyOpsModal('${n.id}','send_fund')" class="py-1 rounded ${route.connected?'bg-emerald-800 hover:bg-emerald-700 text-white':'bg-slate-800 text-slate-500'} font-bold text-[10px]">💸 提供撥款</button>
+                  <button ${!route.connected?'disabled':''} onclick="openAllyOpsModal('${n.id}','req_troops')" class="py-1 rounded ${route.connected?'bg-sky-800 hover:bg-sky-700 text-white':'bg-slate-800 text-slate-500'} font-bold text-[10px]">🪖 請求兵種</button>
+                  <button ${!route.connected?'disabled':''} onclick="openAllyOpsModal('${n.id}','garrison')" class="py-1 rounded ${route.connected?'bg-cyan-800 hover:bg-cyan-700 text-white':'bg-slate-800 text-slate-500'} font-bold text-[10px]">🛡️ 派駐兵種</button>
+                </div>
+              ` : `
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="giftNation('${n.id}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-[10px]">🎁 贈禮改善 ($20)</button>
+                  ${rel === 'war'
+                    ? `<button onclick="openNegotiateModal('${n.id}','peace')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[10px]">🕊️ 停戰交涉</button>`
+                    : `<button onclick="openNegotiateModal('${n.id}','ally')" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px]">🤝 同盟交涉</button>
+                       <button onclick="declareWar('${n.id}'); renderDiploModal('bilateral');" class="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white font-bold text-[10px]">🔴 宣戰</button>`}
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+      } else {
+        const p = state.nations[state.player];
+        body.innerHTML = Object.values(state.alliances).map(al => {
+          const isMem = al.members.includes(state.player);
+          const usLed = al.externalMembers.includes('usa') || al.externalMembers.includes('eu');
+          const blocked = usLed && p.usHostility >= 55 && !isMem;
+          const cd = Math.max(0, Math.ceil((state.allianceFundCd[al.id] || 0) - state.simHours));
+          const mems = [...al.members.map(id => `${renderFlagSvg(id,16,11)} ${state.nations[id].name}`), ...al.externalMembers.map(id => id==='usa'?'🇺🇸美國(理事)':'🇪🇺歐盟(理事)')].join('、');
+          return `
+            <div class="p-3 rounded-xl bg-slate-900 border ${isMem ? 'border-emerald-500/70' : 'border-slate-700'} space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="font-black text-sm ${al.color}">${al.icon} ${al.name}</div>
+                ${isMem
+                  ? `<button ${cd>0?'disabled':''} onclick="requestAllianceFund('${al.id}')" class="px-3 py-1 rounded-lg ${cd>0?'bg-slate-800 text-slate-400':'bg-amber-600 hover:bg-amber-500 text-white'} font-black text-[11px]">${cd>0?`⏳ 撥款冷卻 (${cd}h)`:'💰 請求聯盟共同基金撥款'}</button>`
+                  : (blocked
+                    ? `<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-500/60 text-rose-300 text-[10px] font-bold">🚫 對美敵對過高(${p.usHostility}%)鎖定</span>`
+                    : `<button onclick="applyForAlliance('${al.id}')" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px]">📩 申請加入 (全體表決)</button>`)}
+              </div>
+              <div class="text-[11px] text-slate-300 flex flex-wrap items-center gap-1"><b>成員：</b>${mems}</div>
+              <div class="text-[11px] text-amber-300"><b>加成：</b>${al.buffDesc}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function giftNation(tid) {
+      const p = state.nations[state.player];
+      if (p.money < 20) return showToast('資金不足 ($20)');
+      p.money -= 20;
+      state.bilateral[tid].rel = Math.min(100, state.bilateral[tid].rel + 12);
+      state.bilateral[tid].hostility = Math.max(0, state.bilateral[tid].hostility - 10);
+      playSFX('click'); showToast(`🎁 已贈禮改善與【${state.nations[tid].name}】關係！`);
+      renderDiploModal('bilateral'); renderHUD();
+    }
+
+    function declareWar(tid) {
+      setRelation(state.player, tid, 'war');
+      state.bilateral[tid] = { rel: -90, hostility: 95 };
+      if (tid === 'taiwan' || tid === 'south_korea' || tid === 'poland' || tid === 'ukraine') {
+        state.nations[state.player].usHostility = Math.min(100, state.nations[state.player].usHostility + 25);
+      }
+      playSFX('alert');
+      addPublicFeed('🔴 宣戰快訊', 'text-rose-400', `${state.nations[state.player].name} 正式向 ${state.nations[tid].name} 宣戰！`);
+      renderAll();
+    }
+
+    let negState = null;
+    function openNegotiateModal(tid, type) {
+      negState = { tid, type, chips: { money: false, dmz: false, intel: false, mediate: false } };
+      document.getElementById('neg-title').textContent = `${type==='peace'?'🕊️ 停戰交涉':'🤝 同盟交涉'}：${state.nations[tid].name}`;
+      renderNegModal();
+      openModal('modal-negotiate');
+    }
+
+    function renderNegModal() {
+      const bi = state.bilateral[negState.tid];
+      let chance = Math.max(5, Math.min(95, (negState.type === 'peace' ? 52 : 45) - bi.hostility * 0.72 + bi.rel * 0.35));
+      if (negState.chips.money) chance += 22;
+      if (negState.chips.dmz) chance += 18;
+      if (negState.chips.intel) chance += 14;
+      if (negState.chips.mediate) chance += 16;
+      chance = Math.max(5, Math.min(95, Math.round(chance)));
+      negState.chance = chance;
+
+      document.getElementById('neg-body').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex justify-between items-center">
+          <span>對方敵對度 <b class="text-rose-400">${bi.hostility}%</b></span>
+          <span>預估成功率 <b class="text-lg ${chance>=60?'text-emerald-400':'text-amber-300'}">${chance}%</b></span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-bold text-slate-300">勾選交涉籌碼（敵對度高時必備）：</div>
+          ${[
+            { k:'money', t:'💰 經濟賠款／經貿讓利 ($60)', b:'+22%' },
+            { k:'dmz', t:'🛡️ 承諾設立邊境非軍事區 (穩定 -5)', b:'+18%' },
+            { k:'intel', t:'📡 共享衛星與情報網 (2 🕵️)', b:'+14%' },
+            { k:'mediate', t:'🌐 邀請國際外交斡旋 (2 🏛️)', b:'+16%' }
+          ].map(c => `
+            <label class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+              <span><input type="checkbox" ${negState.chips[c.k]?'checked':''} onchange="negState.chips['${c.k}']=this.checked; renderNegModal();" class="mr-2"/>${c.t}</span>
+              <span class="text-emerald-400 font-black">${c.b}</span>
+            </label>
+          `).join('')}
+        </div>
+        <button onclick="executeNegotiation()" class="w-full touch-btn py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black">提交交涉方案 ▸</button>
+      `;
+    }
+
+    function executeNegotiation() {
+      const p = state.nations[state.player];
+      if (negState.chips.money && p.money < 60) return showToast('資金不足 ($60)！');
+      if (negState.chips.intel && p.intel < 2) return showToast('諜報點不足 (2)！');
+      if (negState.chips.mediate && p.diplo < 2) return showToast('外交點不足 (2)！');
+      if (negState.chips.money) p.money -= 60;
+      if (negState.chips.dmz) p.stability = Math.max(10, p.stability - 5);
+      if (negState.chips.intel) p.intel -= 2;
+      if (negState.chips.mediate) p.diplo -= 2;
+
+      const ok = Math.random() * 100 <= negState.chance;
+      closeModal('modal-negotiate');
+      if (ok) {
+        setRelation(state.player, negState.tid, negState.type === 'peace' ? 'neutral' : 'ally');
+        state.bilateral[negState.tid].hostility = Math.max(0, state.bilateral[negState.tid].hostility - 45);
+        playSFX('alert');
+        showToast(`✅ 交涉成功！與【${state.nations[negState.tid].name}】達成${negState.type==='peace'?'停戰協議':'正式同盟'}！`);
+      } else {
+        showToast(`❌ 【${state.nations[negState.tid].name}】拒絕了交涉方案！請降低敵對度或增加籌碼。`);
+      }
+      renderAll(); renderDiploModal('bilateral');
+    }
+
+    function applyForAlliance(alId) {
+      const al = state.alliances[alId], p = state.nations[state.player];
+      const voters = [...al.members, ...al.externalMembers];
+      let allYes = true;
+      const rows = voters.map(vid => {
+        let yes = true, reason = '同意入盟';
+        if (vid === 'usa' || vid === 'eu') {
+          yes = p.usHostility < 55 && (vid === 'usa' ? p.usaRel >= 20 : p.euRel >= 20);
+          reason = yes ? '理事贊成' : '對美敵對過高／關係不足';
+        } else {
+          const bi = state.bilateral[vid] || { rel: 0, hostility: 25 };
+          yes = getRelation(state.player, vid) !== 'war' && bi.hostility < 45;
+          reason = yes ? '成員國贊成' : `敵對度過高 (${bi.hostility}%) 投反對票`;
+        }
+        if (!yes) allYes = false;
+        const name = vid === 'usa' ? '🇺🇸 美國 (理事)' : (vid === 'eu' ? '🇪🇺 歐盟 (理事)' : `${renderFlagSvg(vid,18,12)} ${state.nations[vid].name}`);
+        return `<div class="p-2 rounded-lg bg-slate-900 border ${yes?'border-emerald-700/60':'border-rose-600/70'} flex justify-between items-center">
+          <span class="font-bold flex items-center gap-1.5">${name}</span>
+          <span class="font-black ${yes?'text-emerald-400':'text-rose-400'}">${yes?'✅ 同意':'❌ 否決'} (${reason})</span>
+        </div>`;
+      }).join('');
+
+      if (allYes) {
+        al.members.push(state.player);
+        al.members.forEach(m => { if (m !== state.player) setRelation(state.player, m, 'ally'); });
+        addPublicFeed('🏛️ 正式入盟', 'text-emerald-300', `${p.name} 獲全體成員國一致通過，正式加入【${al.name}】！`);
+      }
+      document.getElementById('av-title').textContent = `🏛️ 【${al.name}】全體表決結果`;
+      document.getElementById('av-body').innerHTML = `
+        <div class="space-y-1.5">${rows}</div>
+        <div class="p-3 rounded-xl text-center font-black text-sm ${allYes?'bg-emerald-950 text-emerald-300 border border-emerald-500':'bg-rose-950 text-rose-300 border border-rose-500'}">
+          ${allYes ? '🎉 全票一致通過！已正式成為聯盟成員國！' : '🚫 未達全體一致同意，入盟申請遭到否決！'}
+        </div>
+      `;
+      playSFX(allYes ? 'alert' : 'click');
+      openModal('modal-alliance-vote');
+      renderAll(); renderDiploModal('alliances');
+    }
+
+    function requestAllianceFund(alId) {
+      const al = state.alliances[alId], p = state.nations[state.player];
+      if (!al || !al.members.includes(state.player)) return;
+      if ((state.allianceFundCd[alId] || 0) > state.simHours) return showToast('聯盟撥款冷卻中！');
+      const amt = Math.min(450, 180 + al.members.length * 60);
+      p.money += amt; state.allianceFundCd[alId] = state.simHours + 72;
+      playSFX('click'); spawnFloatingDeltas([{ label:`${al.icon}聯盟撥款`, val:amt }]);
+      showToast(`💰 已獲得【${al.name}】共同基金撥款 +$${amt}！`);
+      renderAll(); renderDiploModal('alliances');
+    }
+
+    function requestAllyFunding(allyId) {
+      const route = checkAllySupplyRoute(state.player, allyId);
+      if (!route.connected) return showToast('🔴 路線遭敵對國切斷，無法請求撥款！');
+      if ((state.allyFundCd[allyId] || 0) > state.simHours) return showToast('近期已向該盟友請求過撥款！');
+      const ally = state.nations[allyId], p = state.nations[state.player];
+      const amt = Math.min(220, Math.max(80, Math.floor(ally.money * 0.4)));
+      if (ally.money < 80) return showToast(`【${ally.name}】資金不足！`);
+      ally.money -= amt; p.money += amt; state.allyFundCd[allyId] = state.simHours + 60;
+      playSFX('click'); spawnFloatingDeltas([{ label:'盟友撥款', val:amt }]);
+      showToast(`💰 盟友【${ally.name}】匯款 +$${amt} 支援我方！`);
+      renderAll();
+    }
+
+    function openAllyOpsFromCity() {
+      const allies = Object.values(state.nations).filter(n => n.id !== state.player && isAlly(state.player, n.id));
+      if (!allies.length) return showToast('目前沒有任何同盟國！請先透過外交結盟或加入群體聯盟。');
+      openAllyOpsModal(allies[0].id, 'garrison');
+    }
+
+    function openAllyOpsModal(allyId, mode) {
+      const ally = state.nations[allyId], body = document.getElementById('ao-body');
+      openModal('modal-ally-ops');
+      if (mode === 'send_fund') {
+        document.getElementById('ao-title').textContent = `💸 提供撥款給【${ally.name}】`;
+        body.innerHTML = `<div class="grid grid-cols-3 gap-2">${[100,250,500].map(a=>`<button onclick="confirmSendAllyFund('${allyId}',${a})" class="py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-black">$${a}</button>`).join('')}</div>`;
+      } else if (mode === 'req_troops') {
+        const myC = state.cities.filter(c => c.owner === state.player);
+        document.getElementById('ao-title').textContent = `🪖 向【${ally.name}】請求兵種`;
+        body.innerHTML = `<div class="space-y-2">
+          <select id="ao-my-city" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-white">${myC.map(c=>`<option value="${c.id}">${c.name}${c.isPort?' ⚓':''}</option>`).join('')}</select>
+          <select id="ao-branch" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+            <option value="army">🪖 陸軍 (8)</option><option value="artillery">💥 砲兵 (3)</option><option value="navy">⚓ 海軍 (4·限港)</option>
+            <option value="carrier">🛳️ 航母 (1·限港)</option><option value="air">✈️ 空軍 (4)</option><option value="drone">🛸 無人機 (6)</option>
+          </select>
+          <button onclick="confirmReqAllyTroops('${allyId}')" class="w-full touch-btn py-2.5 rounded-xl bg-sky-600 text-white font-black">請求盟友馳援 ▸</button>
+        </div>`;
+      } else {
+        const myC = state.cities.filter(c => c.owner === state.player), allyC = state.cities.filter(c => c.owner === allyId);
+        document.getElementById('ao-title').textContent = `🛡️ 派駐兵種協防【${ally.name}】`;
+        body.innerHTML = `<div class="space-y-2">
+          <select id="ao-from-city" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-white">${myC.map(c=>`<option value="${c.id}" ${c.id===state.selectedCityId?'selected':''}>${c.name}</option>`).join('')}</select>
+          <select id="ao-to-city" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-white">${allyC.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+          <button onclick="confirmGarrisonAlly('${allyId}')" class="w-full touch-btn py-2.5 rounded-xl bg-cyan-600 text-white font-black">派駐 40% 兵力進駐協防 ▸</button>
+        </div>`;
+      }
+    }
+
+    function confirmSendAllyFund(allyId, amt) {
+      const p = state.nations[state.player], ally = state.nations[allyId];
+      if (p.money < amt) return showToast('資金不足！');
+      p.money -= amt; ally.money += amt;
+      closeModal('modal-ally-ops'); showToast(`💸 已匯款 $${amt} 給【${ally.name}】！`); renderAll();
+    }
+
+    function confirmReqAllyTroops(allyId) {
+      const toId = document.getElementById('ao-my-city').value, br = document.getElementById('ao-branch').value;
+      const to = state.cities.find(c => c.id === toId);
+      if (!checkAllySupplyRoute(allyId, state.player, null, toId).connected) return showToast('🔴 路線遭敵對國切斷！');
+      if ((br === 'navy' || br === 'carrier') && !to.isPort) return showToast('⚓ 只能派往港口！');
+      const from = state.cities.find(c => c.owner === allyId && c[br] > 0);
+      if (!from) return showToast('盟友目前無該軍種可支援！');
+      const amt = Math.min(from[br], { army:8, artillery:3, navy:4, carrier:1, air:4, drone:6 }[br]);
+      from[br] -= amt;
+      const units = { army:0, artillery:0, navy:0, carrier:0, air:0, drone:0 }; units[br] = amt;
+      spawnMovingUnit({ owner: allyId, from, to, type: br, mode: 'ally_reinforce', units });
+      closeModal('modal-ally-ops'); closeModal('modal-diplo');
+      showToast(`🪖 【${state.nations[allyId].name}】已派出 ${BRANCH_META[br].label}×${amt} 馳援！`); renderAll();
+    }
+
+    function confirmGarrisonAlly(allyId) {
+      const fId = document.getElementById('ao-from-city').value, tId = document.getElementById('ao-to-city').value;
+      const from = state.cities.find(c => c.id === fId), to = state.cities.find(c => c.id === tId);
+      if (!checkAllySupplyRoute(state.player, allyId, fId, tId).connected) return showToast('🔴 路線遭敵對國切斷！');
+      const units = { army:Math.floor(from.army*0.4), artillery:Math.floor(from.artillery*0.4), navy:(from.isPort&&to.isPort)?Math.floor(from.navy*0.4):0, carrier:(from.isPort&&to.isPort&&from.carrier>0)?1:0, air:Math.floor(from.air*0.4), drone:Math.floor(from.drone*0.4) };
+      const tot = COMBAT_BRANCHES.reduce((s,k)=>s+units[k],0);
+      if (tot <= 0) return showToast('該據點可派駐兵力不足！');
+      COMBAT_BRANCHES.forEach(k => from[k] -= units[k]);
+      spawnMovingUnit({ owner: state.player, from, to, type: units.carrier>0?'carrier':'army', mode: 'garrison', units });
+      closeModal('modal-ally-ops'); closeModal('modal-diplo');
+      showToast(`🛡️ 已派駐 ${tot} 單位協防【${to.name}】！`); renderAll();
+    }
+
+    /* =========================================================================
+       12. EXTERNAL POWERS (USA/EU), INTEL, TECH, NUKES & 14 CRISIS EVENTS
+       ========================================================================= */
+    function joinExternalPower(power) {
+      const p = state.nations[state.player];
+      if (p.usHostility >= 55) return showToast(`🚫 對美國敵對度過高 (${p.usHostility}%，需低於 55%)，無法加入！`);
+      if (power === 'usa') {
+        if (p.usaRel < 25) return showToast('需美國關係 >= +25！');
+        state.usaPartner = true; state.usaAidTimer = 24;
+        showToast('✅ 已加入美國定期軍經援助協議！');
+      } else {
+        if (p.euRel < 25) return showToast('需歐盟關係 >= +25！');
+        state.euPartner = true; state.euAidTimer = 24;
+        showToast('✅ 已加入歐盟定期資金撥款夥伴！');
+      }
+      playSFX('alert'); renderAll();
+    }
+
+    function interactExternal(power, action) {
+      const p = state.nations[state.player];
+      if (p.diplo < 1) return showToast('外交點不足 (1🏛️)！');
+      p.diplo -= 1;
+      if (action === 'deescalate') {
+        p.usHostility = Math.max(0, p.usHostility - 12); p.usaRel = Math.min(100, p.usaRel + 10);
+        showToast(`特使降溫完成，對美敵對度降至 ${p.usHostility}%！`);
+      } else {
+        p.euRel = Math.min(100, p.euRel + 12);
+        showToast('與歐盟展開經貿對話，關係 +12！');
+      }
+      playSFX('click'); renderAll();
+    }
+
+    function openIntelModal() {
+      const p = state.nations[state.player];
+      document.getElementById('intel-body').innerHTML = Object.values(state.nations).filter(n => n.id !== state.player).map(n => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">${renderFlagSvg(n.id,22,15)}<span class="font-black text-white">${n.name}</span></div>
+          <div class="flex gap-1">
+            <button onclick="doIntelOp('${n.id}','scout')" class="px-2 py-1 rounded bg-fuchsia-800 hover:bg-fuchsia-700 text-white font-bold text-[10px]">🛰️ 偵查動向 (1)</button>
+            <button onclick="doIntelOp('${n.id}','sabotage')" class="px-2 py-1 rounded bg-amber-800 hover:bg-amber-700 text-white font-bold text-[10px]">💣 破壞後勤 (2)</button>
+          </div>
+        </div>
+      `).join('');
+      openModal('modal-intel');
+    }
+
+    function quickScoutOwner() {
+      const c = state.cities.find(x => x.id === state.selectedCityId);
+      if (c) doIntelOp(c.owner, 'scout');
+    }
+
+    function doIntelOp(tid, op) {
+      const p = state.nations[state.player];
+      const cost = op === 'scout' ? 1 : 2;
+      if (p.intel < cost) return showToast(`諜報點不足 (${cost} 🕵️)！`);
+      p.intel -= cost;
+      if (op === 'scout') {
+        state.scoutedUntilHour[tid] = state.simHours + 96;
+        showToast(`🛰️ 已破譯【${state.nations[tid].name}】軍情，解除迷霧並顯示動向箭頭！`);
+      } else {
+        state.cities.filter(c => c.owner === tid).forEach(c => { c.army = Math.max(2, Math.floor(c.army * 0.88)); });
+        showToast(`💣 成功破壞【${state.nations[tid].name}】後勤補給線！`);
+      }
+      playSFX('click'); renderAll();
+    }
+
+    function openTechModal() {
+      document.getElementById('tech-body').innerHTML = COMBAT_BRANCHES.map(k => {
+        const lv = state.tech[k], cost = 45 * lv;
+        return `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div><div class="font-black text-white">${BRANCH_META[k].icon} ${state.nations[state.player].units[k]} (Lv.${lv})</div><div class="text-[10px] text-emerald-300">戰力加成 +${(lv-1)*20}%</div></div>
+          <button onclick="upgradeTech('${k}',${cost})" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-black text-[11px]">升級 ($${cost})</button>
+        </div>`;
+      }).join('');
+      openModal('modal-tech');
+    }
+
+    function upgradeTech(k, cost) {
+      const p = state.nations[state.player];
+      if (p.money < cost) return showToast(`資金不足 ($${cost})！`);
+      p.money -= cost; state.tech[k]++;
+      playSFX('click'); showToast(`🔧 ${BRANCH_META[k].label}裝備升級至 Lv.${state.tech[k]}！`);
+      openTechModal(); renderHUD();
+    }
+
+    function openNukeModal() {
+      const p = state.nations[state.player];
+      const enemyCities = state.cities.filter(c => c.owner !== state.player && getRelation(state.player, c.owner) === 'war');
+      document.getElementById('nuke-body').innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-950/50 border border-amber-500/50 flex justify-between items-center">
+          <div><div class="font-black text-amber-300">全球警戒：DEFCON ${state.defcon}</div><div class="text-[11px] text-slate-300">目前核彈頭庫存：☢️ ${p.nukes} 枚</div></div>
+          <button onclick="buildNuke()" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-black text-[11px]">製造核彈 ($180)</button>
+        </div>
+        ${p.nukes > 0 && enemyCities.length > 0 ? `
+          <div class="space-y-1.5">
+            <div class="font-bold text-rose-300">選擇戰術核打擊目標（將使 DEFCON 惡化並大幅拉高對美敵對度）：</div>
+            <select id="nuke-target" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold">
+              ${enemyCities.map(c => `<option value="${c.id}">${state.nations[c.owner].name} - ${c.name}</option>`).join('')}
+            </select>
+            <button onclick="launchNuke()" class="w-full touch-btn py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black">☢️ 發射戰術核彈</button>
+          </div>
+        ` : `<div class="text-slate-400 text-center py-2">需擁有核彈頭且處於交戰狀態方可發射。</div>`}
+      `;
+      openModal('modal-nuke');
+    }
+
+    function buildNuke() {
+      const p = state.nations[state.player];
+      if (p.money < 180) return showToast('資金不足 ($180)！');
+      p.money -= 180; p.nukes++; p.usHostility = Math.min(100, p.usHostility + 15);
+      showToast('☢️ 已完成 1 枚戰術核彈頭部署！'); openNukeModal(); renderAll();
+    }
+
+    function launchNuke() {
+      const p = state.nations[state.player], tid = document.getElementById('nuke-target').value;
+      const from = getCap(), to = state.cities.find(c => c.id === tid);
+      if (!from || !to || p.nukes <= 0) return;
+      p.nukes--; state.defcon = Math.max(1, state.defcon - 1); p.usHostility = Math.min(100, p.usHostility + 35);
+      spawnMovingUnit({ owner: state.player, from, to, type: 'nuke', mode: 'nuke', units: {} });
+      closeModal('modal-nuke'); playSFX('alert');
+      showToast(`☢️ 戰術核彈已發射，目標【${to.name}】！`); renderAll();
+    }
+
+    // 14 Historical Crisis Events (Triggered progressively)
+    const EVENTS_LIST = [
+      { id:'day1_invasion', hour:0, type:'war', title:'2022 年 2 月 24 日：烏俄全面開戰', desc:'清晨 04:00，東歐戰火全面點燃。你的第一道戰略決策將定調國家未來 30 天的外交與軍事走向。',
+        choices:[
+          { t:'明確站隊，援助烏克蘭／強化西方防線', d:'聲望+8、對美敵對-8、資金-15', fn:p=>{ p.prestige+=8; p.usHostility=Math.max(0,p.usHostility-8); p.money-=15; p.usaRel=Math.min(100,p.usaRel+10); } },
+          { t:'保持戰略中立，專注國內經濟', d:'穩定+6、資金+35、聲望-3', fn:p=>{ p.stability+=6; p.money+=35; p.prestige-=3; } },
+          { t:'全面提升戰備，動員三軍兵力', d:'首都陸軍+8、砲兵+2、資金-20', fn:p=>{ const c=getCap(); if(c){c.army+=8;c.artillery+=2;} p.money-=20; } }
+        ] },
+      { id:'swift_sanction', hour:28, type:'econ', title:'國際 SWIFT 金融制裁風暴', desc:'歐美宣布將多家俄羅斯主要銀行逐出 SWIFT 結算系統，全球能源與匯市劇烈震盪。',
+        choices:[
+          { t:'配合西方金融制裁，爭取歐盟資金', d:'歐盟關係+12、對美敵對-6、資金-15', fn:p=>{ p.euRel=Math.min(100,p.euRel+12); p.usHostility=Math.max(0,p.usHostility-6); p.money-=15; } },
+          { t:'建立雙邊本幣結算，吸收避險貿易', d:'資金+55、對美敵對+8', fn:p=>{ p.money+=55; p.usHostility=Math.min(100,p.usHostility+8); } }
+        ] },
+      { id:'starlink_cyber', hour:64, type:'cyber', title:'星鏈低軌衛星與網路戰升級', desc:'低軌衛星通訊系統投入東歐戰場，大幅提升無人機與砲兵精準打擊效率。',
+        choices:[
+          { t:'採購低軌衛星終端強化指揮網', d:'資金-30、諜報+3、首都無人機+6', fn:p=>{ p.money-=30; p.intel+=3; const c=getCap(); if(c)c.drone+=6; } },
+          { t:'強化本土電子戰與反衛星干擾', d:'穩定+5、補給+10', fn:p=>{ p.stability+=5; p.supply=Math.min(100,p.supply+10); } }
+        ] },
+      { id:'taiwan_strait_drill', hour:110, type:'sea', title:'東亞台海大型聯合海空軍演', desc:'西太平洋局勢升溫，多支航母打擊群與遠程火箭砲部隊於第一島鏈周邊展開高強度演訓。',
+        choices:[
+          { t:'加強港口防禦與反艦飛彈部署', d:'所有港口防禦+1、資金-25', fn:p=>{ state.cities.filter(c=>c.owner===state.player&&c.isPort).forEach(c=>c.fort++); p.money-=25; } },
+          { t:'呼籲區域克制，啟動危機熱線', d:'外交+2、聲望+6', fn:p=>{ p.diplo+=2; p.prestige+=6; } }
+        ] }
+    ];
+
+    function checkTimedEvents() {
+      for (const ev of EVENTS_LIST) {
+        if (!state.triggeredEvents[ev.id] && state.simHours >= ev.hour) {
+          triggerEventById(ev.id);
+          break;
+        }
+      }
+    }
+
+    function triggerEventById(evId) {
+      const ev = EVENTS_LIST.find(e => e.id === evId);
+      if (!ev || state.triggeredEvents[evId]) return;
+      state.triggeredEvents[evId] = true;
+      state.paused = true;
+      document.getElementById('btn-pause').textContent = '▶';
+      document.getElementById('ev-date').textContent = document.getElementById('hud-clock').textContent;
+      document.getElementById('ev-title').textContent = ev.title;
+      document.getElementById('ev-desc').textContent = ev.desc;
+      document.getElementById('ev-choices').innerHTML = ev.choices.map((ch, idx) => `
+        <button onclick="resolveEventChoice('${ev.id}', ${idx})" class="w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-700/50 transition space-y-0.5">
+          <div class="font-black text-white text-xs sm:text-sm">${ch.t}</div>
+          <div class="text-[11px] text-sky-300 font-bold">${ch.d}</div>
+        </button>
+      `).join('');
+      openModal('modal-event');
+      drawEventCanvas(ev.type);
+    }
+
+    function drawEventCanvas(type) {
+      const c = document.getElementById('event-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+      const w = c.width, h = c.height;
+      ctx.fillStyle = '#040c1a'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = type === 'war' ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.45)';
+      ctx.lineWidth = 1.5 * dpr;
+      for (let r = 20; r < h; r += 26) { ctx.beginPath(); ctx.arc(w/2, h/2, r * dpr * 0.5, 0, Math.PI*2); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+      ctx.fillStyle = type === 'war' ? '#f43f5e' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(w*0.58, h*0.42, 5*dpr, 0, Math.PI*2); ctx.fill();
+    }
+
+    function resolveEventChoice(evId, idx) {
+      const ev = EVENTS_LIST.find(e => e.id === evId);
+      if (ev && ev.choices[idx]) ev.choices[idx].fn(state.nations[state.player]);
+      playSFX('click');
+      closeModal('modal-event');
+      state.paused = false;
+      document.getElementById('btn-pause').textContent = '⏸';
+      addPublicFeed('📜 戰略決策', 'text-sky-300', `針對【${ev.title}】已執行：${ev.choices[idx].t}`);
+      renderAll();
+    }
+
+    /* =========================================================================
+       13. UI RENDERING & HELPERS
+       ========================================================================= */
+    function renderAll() {
+      if (!state) return;
+      renderHUD();
+      renderLeftSidebar();
+      renderCityPanel();
+      renderMap();
+    }
+
+    function renderHUD() {
+      const p = state.nations[state.player];
+      document.getElementById('hud-flag-svg').innerHTML = renderFlagSvg(p.id, 24, 16);
+      document.getElementById('hud-nation-name').textContent = p.name;
+      const myAls = Object.values(state.alliances).filter(al => al.members.includes(state.player));
+      const ab = document.getElementById('hud-alliance-badge');
+      if (myAls.length) { ab.textContent = myAls[0].icon; ab.classList.remove('hidden'); } else ab.classList.add('hidden');
+      document.getElementById('hud-money').textContent = Math.round(p.money);
+      document.getElementById('hud-stab').textContent = p.stability;
+      document.getElementById('hud-pres').textContent = p.prestige;
+      document.getElementById('hud-sup').textContent = p.supply;
+      document.getElementById('hud-diplo').textContent = p.diplo;
+      document.getElementById('hud-intel').textContent = p.intel;
+      document.getElementById('hud-defcon').textContent = `DEFCON ${state.defcon} · ☢️${p.nukes}`;
+      const usH = document.getElementById('hud-us-hostility');
+      usH.textContent = `🇺🇸敵對 ${p.usHostility}%`;
+      usH.className = `px-2 py-1 rounded-lg border text-[10px] font-black hidden sm:inline-block ${p.usHostility>=55?'bg-rose-950/80 border-rose-500 text-rose-300':'bg-slate-900 border-slate-700 text-emerald-300'}`;
+    }
+
+    function renderLeftSidebar() {
+      const p = state.nations[state.player], blocked = p.usHostility >= 55;
+      document.getElementById('ext-us-host-badge').textContent = `對美敵對 ${p.usHostility}%`;
+      document.getElementById('ext-us-host-badge').className = `text-[10px] font-black px-1.5 py-0.5 rounded ${blocked?'bg-rose-950 text-rose-300':'bg-emerald-950 text-emerald-300'}`;
+      document.getElementById('ext-hostility-warn').classList.toggle('hidden', !blocked);
+
+      document.getElementById('usa-rel-val').textContent = (p.usaRel>=0?'+':'') + p.usaRel;
+      document.getElementById('usa-rel-bar').style.width = `${Math.max(5, Math.min(100, (p.usaRel+100)/2))}%`;
+      const bU = document.getElementById('btn-join-usa');
+      if (state.usaPartner && !blocked) { bU.textContent = '✅ 已享美援'; bU.disabled = true; bU.className = 'py-1 rounded bg-emerald-900/80 text-[10px] font-black text-emerald-200'; }
+      else if (blocked) { bU.textContent = '🚫 敵對過高鎖定'; bU.disabled = true; bU.className = 'py-1 rounded bg-rose-950/70 text-[10px] font-bold text-rose-300'; }
+      else { bU.textContent = '加入美援協議'; bU.disabled = false; bU.className = 'py-1 rounded bg-blue-700 hover:bg-blue-600 text-[10px] font-black text-white'; }
+
+      document.getElementById('eu-rel-val').textContent = (p.euRel>=0?'+':'') + p.euRel;
+      document.getElementById('eu-rel-bar').style.width = `${Math.max(5, Math.min(100, (p.euRel+100)/2))}%`;
+      const bE = document.getElementById('btn-join-eu');
+      if (state.euPartner && !blocked) { bE.textContent = '✅ 已享歐援'; bE.disabled = true; bE.className = 'py-1 rounded bg-emerald-900/80 text-[10px] font-black text-emerald-200'; }
+      else if (blocked) { bE.textContent = '🚫 敵對過高鎖定'; bE.disabled = true; bE.className = 'py-1 rounded bg-rose-950/70 text-[10px] font-bold text-rose-300'; }
+      else { bE.textContent = '加入歐盟夥伴'; bE.disabled = false; bE.className = 'py-1 rounded bg-indigo-700 hover:bg-indigo-600 text-[10px] font-black text-white'; }
+
+      updateExternalTimersUI();
+      document.getElementById('public-events-feed').innerHTML = state.publicFeed.slice(0, 14).map(it => `
+        <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+          <div class="font-black ${it.color} text-[10px] mb-0.5">${it.tag}</div>
+          <div class="text-slate-300 leading-snug">${it.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCityPanel() {
+      const c = state.cities.find(x => x.id === state.selectedCityId);
+      if (!c) {
+        document.getElementById('city-panel-empty').classList.remove('hidden');
+        document.getElementById('city-panel-content').classList.add('hidden');
+        return;
+      }
+      document.getElementById('city-panel-empty').classList.add('hidden');
+      document.getElementById('city-panel-content').classList.remove('hidden');
+      document.getElementById('city-panel-content').classList.add('flex');
+
+      const n = state.nations[c.owner];
+      const isOwn = c.owner === state.player;
+      const isVis = isOwn || isAlly(state.player, c.owner) || (state.scoutedUntilHour[c.owner] || 0) > state.simHours;
+      const tot = COMBAT_BRANCHES.reduce((s, k) => s + (c[k] || 0), 0);
+
+      document.getElementById('cp-flag-svg').innerHTML = renderFlagSvg(c.owner, 28, 19);
+      document.getElementById('cp-name').textContent = c.name;
+      document.getElementById('cp-owner').textContent = `${n.name} 控領`;
+      document.getElementById('cp-econ').textContent = c.econ;
+      document.getElementById('cp-fort').textContent = c.fort;
+      document.getElementById('cp-total').textContent = isVis ? tot : '?';
+
+      let badges = '';
+      if (c.capital) badges += `<span class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 text-[10px] font-bold">首都</span>`;
+      if (c.isPort) badges += `<span class="px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 text-[10px] font-bold">⚓港口</span>`;
+      if (c.isExclave) badges += `<span class="px-1.5 py-0.5 rounded bg-orange-950 text-orange-300 text-[10px] font-bold">俄飛地</span>`;
+      if (c.alliedGarrison > 0) badges += `<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-bold">🛡️友軍協防</span>`;
+      document.getElementById('cp-badges').innerHTML = badges;
+
+      document.getElementById('cp-units-grid').innerHTML = COMBAT_BRANCHES.map(k => `
+        <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex flex-col">
+          <div class="flex justify-between font-black text-slate-200"><span>${BRANCH_META[k].icon} ${BRANCH_META[k].label}</span><span class="text-sky-300">${isVis ? c[k] : '?'}</span></div>
+          <div class="text-[9px] text-slate-400 truncate">${n.units[k]}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('cp-own-actions').classList.toggle('hidden', !isOwn);
+      document.getElementById('cp-foreign-actions').classList.toggle('hidden', isOwn);
+      if (isOwn) {
+        document.getElementById('btn-rec-navy').classList.toggle('opacity-40', !c.isPort);
+        document.getElementById('btn-rec-carrier').classList.toggle('opacity-40', !c.isPort);
+      } else {
+        const rel = getRelation(state.player, c.owner);
+        document.getElementById('cp-foreign-status').textContent = `外交狀態：${rel==='war'?'🔴 交戰中（可自相鄰我方據點出兵進攻）':isAlly(state.player,c.owner)?'🟢 同盟國（可派駐協防或請求支援）':'⚪ 中立國'}`;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.add('active'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('active'); }
+    function addPublicFeed(tag, color, text) { state.publicFeed.unshift({ tag, color, text }); if (state.publicFeed.length > 25) state.publicFeed.pop(); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      el.textContent = msg; el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function spawnFloatingDeltas(items) {
+      const div = document.createElement('div');
+      div.className = 'floating-delta px-3 py-1 rounded-full bg-slate-950/90 border border-emerald-400 text-emerald-300 text-xs font-black shadow-xl';
+      div.textContent = items.map(i => `${i.label} ${i.val>=0?'+':''}${i.val}`).join(' · ');
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2200);
+    }
+
+    /* =========================================================================
+       14. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && state && state.started && !document.querySelector('.modal-overlay.active')) {
+        e.preventDefault(); togglePause();
+      }
+    });
+    window.addEventListener('resize', () => { detectDeviceMode(); resizeMapFXCanvas(); });
+    window.onload = function () {
+      detectDeviceMode();
+      initStartScreen();
+      initMapInteractions();
+      resizeMapFXCanvas();
+    };
+  </script>
+</body>
+</html>
